@@ -104,7 +104,7 @@ if ($slug === '') {
 <?= $MINI ?>
 </section>
 <section class="b links" aria-label="Listeler">
-<h3>Sözlük</h3><div class="lk"><a href="/kelime-bulucu/sozluk/">A–Z Türkçe sözlük<small><?= sayi(count($S)) ?></small></a><a href="/kelime-bulucu/tahta/">Tahta çözücü</a><a href="/kelime-bulucu/kelimelik-hilesi/">Kelimelik hilesi</a></div>
+<h3>Sözlük</h3><div class="lk"><a href="/kelime-bulucu/sozluk/">A–Z Türkçe sözlük<small><?= sayi(count($S)) ?></small></a><a href="/kelime-bulucu/tahta/">Tahta çözücü</a><a href="/kelime-bulucu/kelimelik-hilesi/">Kelimelik hilesi</a><a href="/kelime-bulucu/jokerli-kelime-bulucu/">Jokerli kelime bulucu</a><a href="/kelime-bulucu/anagram-kelime-bulucu/">Anagram bulucu</a></div>
 <h3>Scrabble</h3><div class="lk"><?php foreach ($grup('puan') as $s => $x) echo link_l($s, null, false); foreach ($grup('deger') as $s => $x) echo link_l($s); ?></div>
 <h3>Harf sayısına göre</h3><div class="lk"><?php foreach ($uz as $s => $x) echo link_l($s); ?></div>
 <h3>Harfle başlayan kelimeler</h3><div class="lk abc"><?= $abc('bas') ?></div>

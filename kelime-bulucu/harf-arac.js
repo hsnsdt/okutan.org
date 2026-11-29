@@ -1,13 +1,20 @@
-/* Kelimelik hilesi — arayüz. Arama motoru ../motor.js (window.KelimeBulucu), anlam penceresi ve tema ../ortak.js (window.KBOrtak).
-   Eldeki harfler + joker sayısı (0/1/2) + isteğe bağlı tahtadaki harfler (başta / sonda / herhangi bir yerde).
-   Adres (Türkçe harf büyük ASCII, ../ ile aynı kural): ?h=harfler&j=joker&t=tahtadaki&y=b|s|i */
+/* Harflerden arama sayfaları (Kelimelik hilesi, Jokerli kelime bulucu, Anagram kelime bulucu) — ortak arayüz.
+   Arama motoru motor.js (window.KelimeBulucu), anlam penceresi ve tema ortak.js (window.KBOrtak).
+   Sayfa ayarı <body data-*>: sayfa (olay adı: okSay('kb_<sayfa>'), görüntüleme başına bir kez), j (açılıştaki joker sayısı),
+   anagram="1" (yalnızca bütün harfleri kullananlar; "daha kısa" kutusu açar), sira (puan | uz).
+   Eldeki harfler + joker (0/1/2) + isteğe bağlı tahtadaki harfler (#tInp varsa; başta / sonda / herhangi bir yerde).
+   Aranan harfler, ana araçtaki gibi kimliksiz api.php?a=say'a gider (popüler aramalar).
+   Adres (Türkçe harf büyük ASCII, ana araçla aynı kural): ?h=harfler&j=joker&t=tahtadaki&y=b|s|i&k=1 (anagramda kısalar da) */
 (function () {
   'use strict';
   var KB = window.KelimeBulucu, O = window.KBOrtak;
   function $(id) { return document.getElementById(id); }
-  var sozluk = null, bekleyen = false, joker = 0, sira = 'puan', secUz = 0, tumP = false;
-  var son = null; // { liste, duz, gruplar, gl, raf, ozet }
-  var hInp = $('hInp'), tInp = $('tInp'), ySel = $('ySel'), sonInput = hInp;
+  var C = document.body.dataset, ANAGRAM = C.anagram === '1', J0 = +C.j || 0;
+  var sozluk = null, bekleyen = false, joker = J0, sira = C.sira === 'uz' ? 'uz' : 'puan', secUz = 0, tumP = false, sayildi = false;
+  var son = null; // { tum, liste, duz, gruplar, gl, raf, ozet }
+  var hInp = $('hInp'), sonInput = hInp, anaCb = $('anaCb');
+  // Tahtadaki harf kutusu olmayan sayfalarda boş yer tutucular
+  var tInp = $('tInp') || { value: '', addEventListener: function () {}, focus: function () {} }, ySel = $('ySel') || { value: 'i', addEventListener: function () {} };
   var esc = O.esc, sayi = function (n) { return n.toLocaleString('tr-TR'); }, SINIR = 400;
 
   // ---------- sözlük ----------
@@ -19,7 +26,7 @@
   }).catch(function () { $('dictInfo').textContent = 'Sözlük yüklenemedi; sayfayı yenile.'; });
 
   // ---------- puan tablosu ----------
-  (function () {
+  if ($('kpt')) (function () {
     var l = KB.HARFLER.split('').map(function (c) { return [c, KB.PUAN[c]]; });
     $('kpt').innerHTML = l.map(function (x) { return '<i class="t' + O.kat(x[1] * 2) + '">' + KB.buyuk(x[0]) + '<small>' + x[1] + '</small></i>'; }).join('') + '<i class="jk">*<small>0</small></i>';
   })();
@@ -35,6 +42,7 @@
     jokerSec(+b.getAttribute('data-j'));
     if (son || KB.harf(hInp.value)) ara(true);
   });
+  if (anaCb) anaCb.addEventListener('change', function () { if (son) { suz(); adresYaz(); ciz(); } });
   // * ya da ? yazılırsa joker sayısına çevrilir, kutuda yalnızca harf kalır
   hInp.addEventListener('input', function () {
     var v = hInp.value, n = (v.match(/[*?.]/g) || []).length;
@@ -49,7 +57,7 @@
     var b = e.target.closest('button'); if (!b) return;
     var el = sonInput;
     if (b.id === 'kSil') { sil(el); rafCiz(); return; }
-    if (b.id === 'kTemiz') { hInp.value = tInp.value = ''; ySel.value = 'i'; jokerSec(0); temizle(); hInp.focus(); return; }
+    if (b.id === 'kTemiz') { hInp.value = tInp.value = ''; ySel.value = 'i'; jokerSec(J0); temizle(); hInp.focus(); return; }
     yaz(el, b.getAttribute('data-c')); rafCiz();
   });
   function yaz(el, c) {
@@ -99,11 +107,25 @@
     liste.forEach(function (x) { x.hep = x.k.length - g.length === raf.length; });
     var ozet = '<b>' + esc(KB.buyuk(harf)) + '</b>' + (joker ? ' + ' + joker + ' joker' : '') +
       (g ? ' · ' + { b: 'başta', s: 'sonda', i: 'içinde' }[y] + ' <b>' + esc(KB.buyuk(g)) + '</b>' : '');
-    son = { liste: liste, duz: KB.puanaGore(liste), gruplar: KB.grupla(liste), gl: g.length, raf: raf, ozet: ozet };
-    secUz = 0; tumP = false;
+    son = { tum: liste, gl: g.length, raf: raf, ozet: ozet };
+    suz();
     adresYaz();
     ciz();
+    if (kaydir) say(raf, g, y);
     if (kaydir && liste.length && matchMedia('(max-width: 820px)').matches) $('res').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Anagram sayfasında, kutu işaretli değilse yalnızca bütün harfleri kullananlar
+  function suz() {
+    var l = ANAGRAM && !(anaCb && anaCb.checked) ? son.tum.filter(function (x) { return x.hep; }) : son.tum;
+    son.liste = l; son.duz = KB.puanaGore(l); son.gruplar = KB.grupla(l); secUz = 0; tumP = false;
+  }
+  // Kullanım: görüntüleme başına bir olay (panel) + aranan harfler kimliksiz popüler aramalara (ana araçla aynı biçim)
+  function say(raf, g, y) {
+    if (!sayildi && window.okSay && C.sayfa) { sayildi = true; window.okSay('kb_' + C.sayfa); }
+    var q = raf + (g ? '.' + g : '');
+    if (q.length > 24 || !navigator.sendBeacon) return;
+    try { var f = new FormData(); f.append('t', 'h'); f.append('q', q); navigator.sendBeacon('../api.php?a=say', f); } catch (e) {}
   }
 
   function hata(b, a) { son = null; $('res').hidden = false; $('resTitle').innerHTML = ''; $('lens').innerHTML = ''; $('sortB').hidden = true; $('resBody').innerHTML = '<div class="empty"><b>' + b + '</b>' + a + '</div>'; }
@@ -112,7 +134,8 @@
   function adresYaz() {
     var p = [], K = function (v) { return encodeURIComponent(KB.aracKod(v)); }, h = KB.harf(hInp.value), t = KB.harf(tInp.value);
     if (h) p.push('h=' + K(h));
-    if (joker) p.push('j=' + joker);
+    if (joker !== J0) p.push('j=' + joker);
+    if (ANAGRAM && anaCb && anaCb.checked) p.push('k=1');
     if (t) { p.push('t=' + K(t)); if (ySel.value !== 'i') p.push('y=' + ySel.value); }
     try { history.replaceState(null, '', location.pathname + (p.length ? '?' + p.join('&') : '')); } catch (e) {}
   }
@@ -131,15 +154,16 @@
   }
   function kelimeHtml(x) {
     var st = anim < 48 ? ' style="--i:' + (anim++) + '"' : '';
-    return '<li data-k="' + x.k + '"' + st + (x.hep ? ' class="hep" title="Elindeki bütün taşları kullanır"' : '') + ' tabindex="0">' + harfler(x, false) + O.rozet(x.p) + '</li>';
+    return '<li data-k="' + x.k + '"' + st + (x.hep && !ANAGRAM ? ' class="hep" title="Elindeki bütün taşları kullanır"' : '') + ' tabindex="0">' + harfler(x, false) + O.rozet(x.p) + '</li>';
   }
   function ciz() {
     var l = son.liste;
     $('res').hidden = false;
     if (!l.length) {
-      $('resTitle').innerHTML = ''; $('lens').innerHTML = ''; $('sortB').hidden = true;
+      $('resTitle').innerHTML = ''; $('lens').innerHTML = ''; $('sortB').hidden = !(ANAGRAM && son.tum.length);
       $('resBody').innerHTML = '<div class="empty"><b>Kelime bulunamadı</b>' + son.ozet + ' ile kurulan bir kelime yok. ' +
-        (joker < 2 ? 'Bir joker eklemeyi' : 'Tahtadaki harfi değiştirmeyi') + ' ya da “Herhangi bir yerde” seçmeyi dene.</div>';
+        (ANAGRAM && son.tum.length ? 'Bütün harfleri kullanan kelime yok; <b>daha kısa kelimeleri de göster</b> kutusunu işaretlersen ' + sayi(son.tum.length) + ' kelime görünür.'
+          : (joker < 2 ? 'Bir joker eklemeyi' : 'Harflerden birini değiştirmeyi') + ($('tInp') ? ' ya da “Herhangi bir yerde” seçmeyi' : '') + ' dene.') + '</div>';
       return;
     }
     var en = son.duz[0];
@@ -152,7 +176,7 @@
   }
   function enler(l) {
     return '<div class="kh-en">' + l.slice(0, 3).map(function (x, i) {
-      return '<button type="button" data-g="' + x.k + '"><small>' + (i + 1) + '. en yüksek puan' + (x.hep ? ' · bütün taşlar' : '') + '</small>' +
+      return '<button type="button" data-g="' + x.k + '"><small>' + (i + 1) + '. en yüksek puan' + (x.hep && !ANAGRAM ? ' · bütün taşlar' : '') + '</small>' +
         '<div class="tiles" aria-label="' + esc(KB.buyuk(x.k)) + '">' + harfler(x, true) + '</div><span class="p">' + x.p + '<em>puan · ' + x.k.length + ' harf</em></span></button>';
     }).join('') + '</div>';
   }
@@ -160,6 +184,8 @@
     var h = '', duz = secUz ? son.duz.filter(function (x) { return x.k.length === secUz; }) : son.duz;
     anim = 0;
     if (duz.length > 3) h += enler(duz);
+    if (ANAGRAM && anaCb && !anaCb.checked && son.liste.length === 1 && son.tum.length > 1 && son.liste[0].k === KB.harf(hInp.value))
+      h += '<div class="empty"><b>Başka anagramı yok</b>Bu harflerin hepsiyle yalnızca yazdığın kelime kuruluyor. <b>Daha kısa kelimeleri de göster</b> kutusunu işaretlersen ' + sayi(son.tum.length) + ' kelime görünür.</div>';
     if (sira === 'puan') {
       var lim = tumP ? duz.length : Math.min(duz.length, SINIR);
       h += '<div class="grp"><h3>Puana göre, yüksekten düşüğe <small>' + sayi(duz.length) + '</small></h3><ul class="ws">';
@@ -193,10 +219,10 @@
   }
   $('sortB').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-s]'); if (!b) return;
-    siraSec(b.getAttribute('data-s')); try { localStorage.setItem('kh_sira', sira); } catch (x) {}
+    siraSec(b.getAttribute('data-s')); try { localStorage.setItem('kh_sira_' + (C.sayfa || ''), sira); } catch (x) {}
     if (son && son.liste.length) govde();
   });
-  try { siraSec(localStorage.getItem('kh_sira')); } catch (e) {}
+  try { siraSec(localStorage.getItem('kh_sira_' + (C.sayfa || '')) || sira); } catch (e) {}
 
   // ---------- örnekler ----------
   document.addEventListener('click', function (e) {
@@ -215,7 +241,8 @@
   function adrestenAc(p) {
     hInp.value = KB.harf(coz(p.get('h'))); tInp.value = KB.harf(coz(p.get('t')));
     ySel.value = /^[bsi]$/.test(p.get('y') || '') ? p.get('y') : 'i';
-    jokerSec(+p.get('j') || 0);
+    jokerSec(p.get('j') != null ? +p.get('j') : J0);
+    if (anaCb) anaCb.checked = p.get('k') === '1';
   }
   var ilk = new URLSearchParams(location.search);
   adrestenAc(ilk);
