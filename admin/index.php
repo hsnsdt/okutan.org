@@ -12,6 +12,7 @@ require __DIR__ . '/lib/ziyaretci.php';
 require __DIR__ . '/lib/stats.php';
 require __DIR__ . '/lib/oyun.php';
 require __DIR__ . '/lib/analiz.php';
+require __DIR__ . '/lib/pano.php';
 require __DIR__ . '/lib/guvenlik.php';
 require __DIR__ . '/lib/google.php';
 require __DIR__ . '/lib/notify.php';

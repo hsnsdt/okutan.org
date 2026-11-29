@@ -107,7 +107,7 @@
   }
   function hideTip() { if (tip) tip.hidden = true; }
   document.addEventListener('pointermove', function (e) {
-    var g = e.target.closest && e.target.closest('svg.chart g[data-t], svg.cgrid g[data-t], .heat .hc[data-t]');
+    var g = e.target.closest && e.target.closest('svg.chart g[data-t], svg.cgrid g[data-t], .heat .hc[data-t], .stack span[data-t], .hours .hb[data-t]');
     if (g) showTip(g, e.clientX, e.clientY); else hideTip();
   });
   document.addEventListener('scroll', hideTip, true);
