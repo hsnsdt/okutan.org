@@ -83,7 +83,7 @@ const onek = L => say(w => w.length > L ? [w.slice(0, L)] : []);
 const sonek = L => say(w => w.length > L ? [w.slice(-L)] : []);
 const icerik = L => say(w => { const r = new Set(); for (let i = 0; i + L <= w.length; i++) r.add(w.slice(i, i + L)); return [...r].filter(k => k !== w); });
 const uzunluk = say(w => [w.length]);
-const ESIK = { bas1: 3, bas2: 20, bas3: 50, bit1: 3, bit2: 20, bit3: 30, ic1: 1, ic2: 300, uz: 5, harfUz: 3 };
+const ESIK = { bas1: 3, bas2: 20, bas3: 50, bit1: 3, bit2: 20, bit3: 30, ic1: 1, ic2: 300, uz: 5, harfUz: 3, ekUz: 5 };
 const sayfa = []; // [tür, anahtar, uzunluk, sayı]
 for (const [L, e] of [[1, ESIK.bas1], [2, ESIK.bas2], [3, ESIK.bas3]]) for (const [k, n] of onek(L)) if (n >= e) sayfa.push(['bas', k, 0, n]);
 for (const [L, e] of [[1, ESIK.bit1], [2, ESIK.bit2], [3, ESIK.bit3]]) for (const [k, n] of sonek(L)) if (n >= e) sayfa.push(['bit', k, 0, n]);
@@ -94,6 +94,12 @@ for (const h of HARF) for (const L of [...uzunluk.keys()]) {
   const b = kelimeler.filter(w => w.length === L && w[0] === h).length, e = kelimeler.filter(w => w.length === L && w.at(-1) === h).length;
   if (b >= ESIK.harfUz && varmi('bas', h)) sayfa.push(['basUz', h, L, b]);
   if (e >= ESIK.harfUz && varmi('bit', h)) sayfa.push(['bitUz', h, L, e]);
+}
+// Çok harfli baş/son + uzunluk ("der ile biten 5 harfli"): yalnızca listesi olan baş/sonlar, en az ESIK.ekUz kelime
+for (const [t, tu] of [['bas', 'basUz'], ['bit', 'bitUz']]) for (const s of sayfa.filter(x => x[0] === t && x[1].length > 1)) {
+  const k = s[1], m = new Map();
+  for (const w of kelimeler) if (w.length > k.length && (t === 'bas' ? w.startsWith(k) : w.endsWith(k))) m.set(w.length, (m.get(w.length) || 0) + 1);
+  for (const [L, n] of m) if (n >= ESIK.ekUz) sayfa.push([tu, k, L, n]);
 }
 // Scrabble listeleri
 sayfa.push(['puan', '', 0, 300]);

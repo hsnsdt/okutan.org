@@ -43,8 +43,9 @@ function suz(string $t, string $k, int $L): array {
     case 'bit': foreach ($S as $w) if (strlen($w) > $kl && substr($w, -$kl) === $K5) $o[] = $w; break;
     case 'ic': foreach ($S as $w) if ($w !== $K5 && strpos($w, $K5) !== false) $o[] = $w; break;
     case 'uz': foreach ($S as $w) if (strlen($w) === $L) $o[] = $w; break;
-    case 'basUz': foreach ($S as $w) if (strlen($w) === $L && $w[0] === $K5) $o[] = $w; break;
-    case 'bitUz': foreach ($S as $w) if (strlen($w) === $L && $w[$L - 1] === $K5) $o[] = $w; break;
+    // basUz/bitUz: tek harf ya da çok harfli baş/son (der ile biten 5 harfli); l5'te her harf bir bayt
+    case 'basUz': foreach ($S as $w) if (strlen($w) === $L && strncmp($w, $K5, $kl) === 0) $o[] = $w; break;
+    case 'bitUz': foreach ($S as $w) if (strlen($w) === $L && substr($w, -$kl) === $K5) $o[] = $w; break;
     case 'puan': case 'deger':
       $p = [];
       foreach ($S as $w) {
@@ -190,13 +191,13 @@ $uzlar = []; foreach (Listeler::$L as $x) if ($x[0] === 'uz') $uzlar[] = (int)$x
 $cocuk = function (string $tt, callable $f) use ($HARF) { $o = []; foreach ($HARF as $hf) { $s = Listeler::slug($tt, $f($hf)); if ($s) $o[$s] = Listeler::bilgi($s)[3]; } arsort($o); return array_map(fn($s) => link_l($s), array_slice(array_keys($o), 0, 24)); };
 $abc = fn(string $tt, int $u = 0, ?string $haric = null) => array_map(fn($hf) => $hf === $haric ? '' : link_l(Listeler::slug($tt, $hf, $u), tr_upper($hf), false), $HARF);
 if ($t === 'bas') {
-  if (mb_strlen($k) === 1) $ek(tr_upper($k) . ' ile başlayan, harf sayısına göre', array_map(fn($u) => link_l(Listeler::slug('basUz', $k, $u), "$u harfli"), $uzlar));
+  $ek(tr_upper($k) . ' ile başlayan, harf sayısına göre', array_map(fn($u) => link_l(Listeler::slug('basUz', $k, $u), "$u harfli"), $uzlar));
   $ek('Daha uzun başlangıçlar', $cocuk('bas', fn($hf) => $k . $hf));
   if (mb_strlen($k) > 1) $ek('Daha kısa', [link_l(Listeler::slug('bas', mb_substr($k, 0, -1))), mb_strlen($k) > 2 ? link_l(Listeler::slug('bas', mb_substr($k, 0, 1))) : '']);
   $ek('Aynı harflerle', [link_l(Listeler::slug('bit', $k)), link_l(Listeler::slug('ic', $k))]);
   $ek('Harfle başlayan kelimeler', $abc('bas'), 'abc');
 } elseif ($t === 'bit') {
-  if (mb_strlen($k) === 1) $ek(tr_upper($k) . ' ile biten, harf sayısına göre', array_map(fn($u) => link_l(Listeler::slug('bitUz', $k, $u), "$u harfli"), $uzlar));
+  $ek(tr_upper($k) . ' ile biten, harf sayısına göre', array_map(fn($u) => link_l(Listeler::slug('bitUz', $k, $u), "$u harfli"), $uzlar));
   $ek('Daha uzun sonlar', $cocuk('bit', fn($hf) => $hf . $k));
   if (mb_strlen($k) > 1) $ek('Daha kısa', [link_l(Listeler::slug('bit', mb_substr($k, 1))), mb_strlen($k) > 2 ? link_l(Listeler::slug('bit', mb_substr($k, -1))) : '']);
   $ek('Aynı harflerle', [link_l(Listeler::slug('bas', $k)), link_l(Listeler::slug('ic', $k))]);
@@ -213,6 +214,7 @@ if ($t === 'bas') {
   $bas = $t === 'basUz';
   $ek(tr_upper($k) . ' ile ' . ($bas ? 'başlayan' : 'biten') . ', başka uzunluklar', array_map(fn($u) => $u === $L ? '' : link_l(Listeler::slug($t, $k, $u), "$u harfli"), $uzlar));
   $ek(($bas ? 'Harfle başlayan' : 'Harfle biten') . " $L harfli kelimeler", $abc($t, $L, $k), 'abc');
+  if (mb_strlen($k) > 1) $ek("Daha kısa, $L harfli", [link_l(Listeler::slug($t, $bas ? mb_substr($k, 0, -1) : mb_substr($k, 1), $L)), mb_strlen($k) > 2 ? link_l(Listeler::slug($t, $bas ? mb_substr($k, 0, 1) : mb_substr($k, -1), $L)) : '']);
   $ek('Genel listeler', [link_l(Listeler::slug($bas ? 'bas' : 'bit', $k)), link_l(Listeler::slug('uz', '', $L)), link_l(Listeler::slug($bas ? 'bitUz' : 'basUz', $k, $L))]);
 } else {
   $ek('Puana göre, harf sayısıyla', array_map(fn($u) => link_l(Listeler::slug('puan', '', $u), "$u harfli", false), range(2, 10)));
