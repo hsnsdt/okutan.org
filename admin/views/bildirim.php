@@ -4,7 +4,7 @@ declare(strict_types=1);
 if (!defined('ADM_DIR')) exit; // yalnızca admin/index.php içinden
 $on = notify_enabled();
 ?>
-<h1>Bildirimler</h1>
+<?= page_title('Bildirimler', 'Telegram uyarıları, Telegram düğmeleri, masaüstü bildirimi ve rapor önizlemeleri', '<span class="pill ' . ($on ? 'ok' : 'bad') . '">Telegram ' . ($on ? 'ayarlı' : 'ayarlı değil') . '</span>') ?>
 <section class="card">
   <h2>Telegram <span class="pill <?= $on ? 'ok' : 'bad' ?>"><?= $on ? 'ayarlı' : 'ayarlı değil' ?></span></h2>
   <?php if (!$on): ?>
@@ -15,7 +15,7 @@ $on = notify_enabled();
   </ol>
   <?php if (cfg('TELEGRAM_BOT_TOKEN')): ?><div class="row"><?= form_open('tg_find') ?><button class="btn" type="submit">Sohbeti bul</button></form></div><?php endif ?>
   <?php endif ?>
-  <div class="row wrap">
+  <div class="toolbar">
     <?= form_open('tg_test') ?><button class="btn" type="submit"<?= $on ? '' : ' disabled' ?>>Deneme mesajı gönder</button></form>
     <?= form_open('report_send') ?><button class="btn ghost" type="submit"<?= $on ? '' : ' disabled' ?>>Haftalık raporu şimdi gönder</button></form>
     <?= form_open('backup_tg') ?><button class="btn ghost" type="submit"<?= $on ? '' : ' disabled' ?>>Son yedeği Telegram'a gönder</button></form>
@@ -39,10 +39,10 @@ $on = notify_enabled();
   <p class="small">Panel bir sekmede açıkken yeni şikâyet, şüpheli skor ya da yeni JavaScript hatası olunca bu bilgisayarda bildirim çıkar; sekme başlığında sayı görünür (ör. "(2) Özet"). Panel kapalıyken Telegram uyarıları devam eder.</p>
   <div class="row"><button class="btn" type="button" id="notifBtn">Masaüstü bildirimlerini aç</button><span class="small muted" id="notifState"></span></div>
 </section>
-<section class="card"><h2>Haftalık rapor resmi <span class="muted small">(Telegram'a metinden önce gider)</span></h2>
+<section class="card"><div class="ch"><h2>Haftalık rapor resmi</h2><span class="muted small">Telegram'a metinden önce gider</span></div>
   <img src="./?ajax=rapor_png" alt="Son 7 günün grafikli özeti" class="rapor-img" loading="lazy">
 </section>
-<section class="card"><div class="row between"><h2>Aylık rapor önizlemesi <span class="muted small">(her ayın 1'i 09:00)</span></h2><a class="btn ghost small" href="./?view=rapor">Yazdırılabilir rapor</a></div>
+<section class="card"><div class="ch"><h2>Aylık rapor önizlemesi</h2><span class="muted small">her ayın 1'i 09:00</span><a class="more" href="./?view=rapor">Yazdırılabilir rapor →</a></div>
 <?php try { ?><pre class="code wrapline"><?= h(monthly_report()) ?></pre><?php } catch (Throwable $e) { echo err_box($e, 'Aylık rapor hazırlanamadı'); } ?>
 </section>
 <section class="card"><h2>Haftalık rapor önizlemesi</h2>

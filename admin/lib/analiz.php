@@ -101,7 +101,12 @@ function vitals(int $days, string $dev = '', ?string $from = null, ?string $to =
     }
     uasort($out, fn($x, $y) => (($y['lcp']['n'] ?? 0) <=> ($x['lcp']['n'] ?? 0)));
     $tot = [];
-    foreach (VITAL_STEP as $m => $_) $tot[$m] = ['p75' => isset($all[$m]) ? vital_p75($all[$m], $m) : null, 'n' => array_sum($all[$m] ?? [])];
+    foreach (VITAL_STEP as $m => $step) {
+        // Dağılım: iyi / geliştirilmeli / kötü ölçüm sayısı (kutucuğun alt sınırına göre)
+        $dist = [0, 0, 0];
+        foreach ($all[$m] ?? [] as $k => $n) { $v = $k * $step; $dist[$v < VITAL_LIMIT[$m][0] ? 0 : ($v < VITAL_LIMIT[$m][1] ? 1 : 2)] += $n; }
+        $tot[$m] = ['p75' => isset($all[$m]) ? vital_p75($all[$m], $m) : null, 'n' => array_sum($all[$m] ?? []), 'dist' => $dist];
+    }
     return ['pages' => $out, 'total' => $tot];
 }
 

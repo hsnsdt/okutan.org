@@ -8,7 +8,7 @@ function adm_menu(): array
 {
     return [
         'Genel' => ['ozet' => 'Özet', 'trafik' => 'Trafik', 'hiz' => 'Hız', 'google' => 'Google arama'],
-        'Oyunlar' => ['oyunlar' => 'Oyun istatistikleri', 'balon' => 'Balon Patlat', 'sohbet' => 'Canlı Sohbet'],
+        'Oyunlar ve araçlar' => ['oyunlar' => 'Oyun istatistikleri', 'kelime' => 'Kelime Bulucu', 'balon' => 'Balon Patlat', 'sohbet' => 'Canlı Sohbet'],
         'Site' => ['sistem' => 'Sistem', 'duyuru' => 'Duyuru', 'bildirim' => 'Bildirimler', 'notlar' => 'Notlar', 'ara' => 'Arama', 'hesap' => 'Şifre ve oturum'],
     ];
 }
@@ -32,6 +32,9 @@ function adm_icon(string $k): string
         'duyuru' => '<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/>',
         'tema' => '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
         'cikis' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+        'kelime' => '<rect x="3" y="6" width="8" height="8" rx="2"/><rect x="13" y="6" width="8" height="8" rx="2"/><path d="M5.5 12l1.5-4 1.5 4M6 11h2M15.5 8h2a1 1 0 0 1 0 2h-2v2h2.5M5 18h14"/>',
+        'tik' => '<path d="M20 6 9 17l-5-5"/>',
+        'uyari' => '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>',
         'menu' => '<path d="M4 6h16M4 12h16M4 18h10"/>',
         'goz' => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
         'kisi' => '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
@@ -208,7 +211,7 @@ function page_head(string $title, string $view = '', bool $menu = true): void
 <title><?= h($title) ?> · Yönetim</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="./panel.css?v=14">
+<link rel="stylesheet" href="./panel.css?v=18">
 <script nonce="<?= h($n) ?>">try { localStorage.setItem('ok_admin_optout', '1'); var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); if (localStorage.getItem('adm_side') === 'dar') document.documentElement.classList.add('dar'); } catch (e) {}</script>
 </head>
 <body>
@@ -275,7 +278,7 @@ function page_foot(): void
 function embed_admin(string $title, string $src, string $storeKey, string $scope, string $siteUrl, string $siteLabel): void
 {
     $c = db_config();
-    echo '<div class="row between"><h1>' . h($title) . '</h1><a href="' . h($siteUrl) . '" target="_blank" rel="noopener">' . h($siteLabel) . ' ↗</a></div>';
+    echo page_title($title, 'Oyunun kendi yönetim ekranı · panel jetonuyla açılır, ayrı şifre yok', '<a class="btn ghost small" href="' . h($siteUrl) . '" target="_blank" rel="noopener">' . h($siteLabel) . ' ↗</a>');
     if (empty($c['admin_pass'])) {
         echo '<div class="flash err">Oyun yönetimi kapalı: balon/api/config.php içinde <code>admin_pass</code> boş.</div>';
         return;

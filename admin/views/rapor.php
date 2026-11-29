@@ -9,7 +9,7 @@ $pfrom = date('Y-m-01', strtotime($from . ' -1 month')); $pto = date('Y-m-t', st
 $aylar = []; for ($i = 0; $i < 12; $i++) $aylar[] = date('Y-m', strtotime(date('Y-m-01') . " -$i month"));
 ?>
 <div class="row between wrap noprint">
-  <form method="get" action="./" class="range"><input type="hidden" name="view" value="rapor"><select name="ay" aria-label="Ay"><?php foreach ($aylar as $a): ?><option value="<?= $a ?>"<?= $a === $ay ? ' selected' : '' ?>><?= h(lbl_month($a)) ?></option><?php endforeach ?></select><button class="btn ghost small" type="submit">Göster</button></form>
+  <form method="get" action="./" class="range seg"><input type="hidden" name="view" value="rapor"><select name="ay" aria-label="Ay"><?php foreach ($aylar as $a): ?><option value="<?= $a ?>"<?= $a === $ay ? ' selected' : '' ?>><?= h(lbl_month($a)) ?></option><?php endforeach ?></select><button class="btn ghost small" type="submit">Göster</button></form>
   <button class="btn" type="button" id="printBtn">Yazdır / PDF</button>
 </div>
 <article class="rapor">

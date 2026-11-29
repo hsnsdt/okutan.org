@@ -7,10 +7,10 @@ $gun = in_array((int)($_GET['gun'] ?? 7), [1, 7, 30], true) ? (int)($_GET['gun']
 $t = today(); $from = day_add($t, -($gun - 1));
 $pct = fn($a, $b) => $b > 0 ? '%' . nf($a / $b * 100) : '—';
 ?>
-<h1>Oyun istatistikleri</h1>
-<nav class="tabs" aria-label="Dönem"><?php foreach ([1 => 'Bugün', 7 => '7 gün', 30 => '30 gün'] as $k => $l): ?><a href="./?view=oyunlar&amp;gun=<?= $k ?>"<?= $k === $gun ? ' aria-current="page"' : '' ?>><?= h($l) ?></a><?php endforeach ?></nav>
+<?= page_title('Oyun istatistikleri', 'Oyun başına sayfa, başlayan ve biten oyun, online masalar, en çok oynayanlar ve sohbet · kartlar son 14 günün eğilimi',
+    seg_nav(['./?view=oyunlar&gun=1' => 'Bugün', './?view=oyunlar&gun=7' => '7 gün', './?view=oyunlar&gun=30' => '30 gün'], './?view=oyunlar&gun=' . $gun, 'Dönem')) ?>
 
-<section class="card"><div class="row between"><h2>Kelimeler (Android) indirmeleri</h2><a href="/kelimeler/android.html" target="_blank" rel="noopener">Sayfayı aç ↗</a></div>
+<section class="card"><div class="ch"><h2>Kelimeler (Android) indirmeleri</h2><a class="more" href="/kelimeler/android.html" target="_blank" rel="noopener">Sayfayı aç ↗</a></div>
 <?php try { echo downloads_html(true); } catch (Throwable $e) { echo err_box($e, 'İndirmeler okunamadı'); } ?>
 <p class="muted small">okutan.org/kelimeler/android.html'deki indirme düğmelerinden; botlar ve aynı kişinin 5 dakika içindeki tekrar tıklaması sayılmaz. Her indirme Telegram'a bildirilir (saatte en çok 30).</p>
 </section>
@@ -41,7 +41,7 @@ $pct = fn($a, $b) => $b > 0 ? '%' . nf($a / $b * 100) : '—';
 <?php endforeach ?>
 </div>
 <section class="card">
-  <h2>Oyunlar <span class="muted small">(tablo)</span></h2>
+  <div class="ch"><h2>Bütün oyunlar</h2><span class="muted small"><?= $gun === 1 ? 'bugün' : 'son ' . $gun . ' gün' ?> · tekil kişi</span></div>
   <div class="tw"><table class="small">
     <thead><tr><th>Oyun</th><th class="r">Sayfa</th><th class="r" title="Tekil ziyaretçi">Başlayan</th><th class="r" title="Tekil ziyaretçi">Bitiren</th><th class="r">Bitirme</th><th class="r" title="Tekil ziyaretçi">Masa açan</th><th class="r" title="Tekil ziyaretçi">Katılan</th><th class="r" title="Sıralamaya giden oyun (sunucu)">Biten oyun</th><th class="r" title="Açılan online masa (sunucu)">Masa</th><th class="r" title="Son 5 dk'da hareket olan masa / Balon'da oynayan">Şu an</th></tr></thead>
     <tbody>
@@ -63,12 +63,12 @@ $pct = fn($a, $b) => $b > 0 ? '%' . nf($a / $b * 100) : '—';
 <?php } catch (Throwable $e) { echo err_box($e, 'Oyun istatistikleri okunamadı'); } ?>
 
 <div class="grid2">
-<section class="card"><h2>En çok oynayanlar <span class="muted small">(<?= $gun ?> gün, biten oyun)</span></h2>
+<section class="card"><div class="ch"><h2>En çok oynayanlar</h2><span class="muted small"><?= $gun ?> gün · biten oyun</span></div>
 <?php try { $tp = top_players($gun); if (!$tp): ?><p class="muted">Bu dönemde kayıt yok.</p><?php else: ?>
-  <div class="tw"><table class="small"><tbody><?php foreach ($tp as $i => $p): arsort($p['g']); ?><tr><td class="muted"><?= $i + 1 ?></td><td><b><?= h($p['name']) ?></b><br><span class="muted"><?= h(implode(', ', array_map(fn($g, $n) => "$g $n", array_keys($p['g']), $p['g']))) ?></span></td><td class="r"><?= nf($p['n']) ?></td></tr><?php endforeach ?></tbody></table></div>
+  <ol class="rank"><?php foreach ($tp as $p): arsort($p['g']); ?><li><span class="q"><?= h($p['name']) ?> <span class="muted small"><?= h(implode(', ', array_map(fn($g, $n) => "$g $n", array_keys($p['g']), $p['g']))) ?></span></span><span class="n"><b><?= nf($p['n']) ?></b> oyun</span></li><?php endforeach ?></ol>
 <?php endif; } catch (Throwable $e) { echo err_box($e, 'Oyuncular okunamadı'); } ?>
 </section>
-<section class="card"><h2>Canlı Sohbet <span class="muted small">(<?= $gun ?> gün)</span></h2>
+<section class="card"><div class="ch"><h2>Canlı Sohbet</h2><span class="muted small"><?= $gun ?> gün</span><a class="more" href="./?view=sohbet">Yönetim →</a></div>
 <?php try { $c = chat_stats($gun); if (!$c): ?><p class="muted">Sohbet tabloları yok.</p><?php else: [, $gu] = st_sum('ev_sohbet_giris', $from, $t); [, $yu] = st_sum('ev_sohbet_yazdi', $from, $t); ?>
   <div class="kpis k2">
     <?= kpi('Mesaj', nf($c['mesaj']), nf($c['yazan']) . ' kişi yazdı') ?>
@@ -80,15 +80,4 @@ $pct = fn($a, $b) => $b > 0 ? '%' . nf($a / $b * 100) : '—';
 </section>
 </div>
 
-<section class="card"><h2>Kelime Bulucu aramaları <span class="muted small">(<?= $gun ?> gün)</span></h2>
-<?php try { $ws = word_searches($gun); if (!$ws): ?><p class="muted">Bu dönemde arama kaydı yok.</p><?php else: ?>
-<div class="grid3">
-<?php foreach (['x' => ['Sözlükte olmayan aramalar', 'Aranıyor ama sözlükte yok: yeni kelime ya da içerik fikri.'], 'g' => ['"Geçerli mi?" en çok aranan', ''], 'h' => ['Harflerden en çok aranan', '']] as $tp => [$title, $note]): $l = $ws[$tp] ?? []; ?>
-  <div><h3><?= h($title) ?></h3><?= $note ? '<p class="muted small">' . h($note) . '</p>' : '' ?>
-  <?php if (!$l): ?><p class="muted small">Kayıt yok<?= $tp === 'x' ? ' (bu sayım yeni eklendi)' : '' ?>.</p><?php else: ?>
-  <ol class="hits small"><?php foreach (array_slice($l, 0, 15, true) as $q => $n): ?><li><?= $tp === 'g' ? '<a href="/kelime-bulucu/kelime/' . h(rawurlencode(strtr((string)$q, ['ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'ö' => 'o', 'ş' => 's', 'ü' => 'u']))) . '/" target="_blank" rel="noopener">' . h($q) . '</a>' : h($q) ?> <span class="muted">· <?= nf($n) ?></span></li><?php endforeach ?></ol>
-  <?php endif ?></div>
-<?php endforeach ?>
-</div>
-<?php endif; } catch (Throwable $e) { echo err_box($e, 'Aramalar okunamadı'); } ?>
-</section>
+<p class="muted small foot">Kelime Bulucu aramaları ve trafiği artık ayrı ekranda: <a href="./?view=kelime">Kelime Bulucu →</a></p>

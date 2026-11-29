@@ -108,4 +108,30 @@ function word_searches(int $days): array
     foreach ($sum as $t => $list) { arsort($list); $out[$t] = array_slice($list, 0, 30, true); }
     return $out;
 }
+/**
+ * Kelime Bulucu aramaları, ayrıntılı: türe göre toplam, gün gün toplam, türe göre en çok aranan (ilk $top).
+ * Günler dosya adındaki UTC gün; $from..$to dahil. Dönüş: ['tot' => [t => n], 'daily' => [gün => n], 'top' => [t => [q => n]], 'uniq' => [t => farklı sorgu]]
+ */
+function kb_searches(string $from, string $to, int $top = 30): array
+{
+    $dir = SITE_ROOT . '/kelime-bulucu/veri/arama';
+    $tot = []; $daily = []; $sum = [];
+    for ($d = $from; $d <= $to; $d = day_add($d, 1)) {
+        $daily[$d] = 0;
+        $f = $dir . '/' . $d . '.json';
+        if (!is_file($f)) continue;
+        $j = json_decode((string)file_get_contents($f), true);
+        if (!is_array($j)) continue;
+        foreach ($j as $k => $n) {
+            [$t, $q] = array_pad(explode(':', (string)$k, 2), 2, '');
+            $n = (int)$n; $tot[$t] = ($tot[$t] ?? 0) + $n; $daily[$d] += $n; $sum[$t][$q] = ($sum[$t][$q] ?? 0) + $n;
+        }
+    }
+    $out = []; $uniq = [];
+    foreach ($sum as $t => $l) { arsort($l); $out[$t] = array_slice($l, 0, $top, true); $uniq[$t] = count($l); }
+    return ['tot' => $tot, 'daily' => $daily, 'top' => $out, 'uniq' => $uniq];
+}
+/** Kelime Bulucu araç adresi kodu (ç→C ğ→G ı→I ö→O ş→S ü→U, ? → _); ortak.js aracKod ile aynı. */
+function kb_kod(string $s): string { return strtr($s, ['ç' => 'C', 'ğ' => 'G', 'ı' => 'I', 'ö' => 'O', 'ş' => 'S', 'ü' => 'U', '?' => '_']); }
+
 function game_name_of(string $key): string { return GAMES[$key][0] ?? ($key === 'sohbet' ? 'Canlı Sohbet' : $key); }

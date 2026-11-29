@@ -5,8 +5,8 @@ declare(strict_types=1);
 if (!defined('ADM_DIR')) exit; // yalnızca admin/index.php içinden
 $q = trim((string)($_GET['q'] ?? ''));
 ?>
-<h1>Arama</h1>
-<form method="get" action="./" class="row"><input type="hidden" name="view" value="ara"><input type="search" name="q" value="<?= h($q) ?>" placeholder="Not, sayfa yolu, sorgu, hata…" class="grow" aria-label="Aranacak metin" autofocus><button class="btn" type="submit">Ara</button></form>
+<?= page_title('Arama', 'Notlar, sayfa yolları, gelinen siteler, Google sorguları, indeks ve PHP hataları içinde') ?>
+<form method="get" action="./" class="row card" style="padding:10px"><input type="hidden" name="view" value="ara"><input type="search" name="q" value="<?= h($q) ?>" placeholder="Not, sayfa yolu, sorgu, hata…" class="grow" aria-label="Aranacak metin" autofocus><button class="btn" type="submit">Ara</button></form>
 <?php if (mb_strlen($q) < 2) { echo '<p class="muted">En az 2 karakter yaz.</p>'; return; }
 $like = '%' . addcslashes($q, '%_\\') . '%';
 $sections = [];

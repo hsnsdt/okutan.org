@@ -3,8 +3,8 @@
 declare(strict_types=1);
 if (!defined('ADM_DIR')) exit; // yalnızca admin/index.php içinden
 ?>
-<h1>Şifre ve oturum</h1>
 <?php $mode = twofa_mode(); $yeni = $_SESSION['totp_new'] ?? null; ?>
+<?= page_title('Şifre ve oturum', 'Panel şifresi, iki aşamalı giriş ve açık oturumlar', '<span class="pill ' . ($mode ? 'ok' : 'bad') . '">iki aşamalı giriş ' . ($mode ? 'açık' : 'kapalı') . '</span>') ?>
 <section class="card">
   <h2>İki aşamalı giriş <span class="pill <?= $mode ? 'ok' : 'bad' ?>"><?= $mode === 'telegram' ? 'açık · Telegram kodu' : ($mode === 'totp' ? 'açık · doğrulayıcı uygulama' : 'kapalı') ?></span></h2>
   <p class="small">Açıkken girişte şifreden sonra 6 haneli bir kod sorulur; şifre ele geçse bile panele girilemez.</p>

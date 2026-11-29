@@ -7,7 +7,8 @@ $list = rows('SELECT * FROM adm_notes WHERE ' . ($show ? '1' : 'done = 0') . ' O
 $pri = [1 => 'Yüksek', 2 => 'Normal', 3 => 'Düşük'];
 $t = today();
 ?>
-<h1>Notlar</h1>
+<?php $acik = 0; $gec = 0; foreach ($list as $n) if (!$n['done']) { $acik++; if ($n['due'] && $n['due'] < $t) $gec++; } ?>
+<?= page_title('Notlar', 'Yapılacaklar · vadesi yaklaşanlar Özet\'te ve uyarılarda görünür', '<span class="pill">' . $acik . ' açık</span>' . ($gec ? ' <span class="pill bad">' . $gec . ' gecikmiş</span>' : '')) ?>
 <section class="card">
   <h2>Yeni not</h2>
   <?= form_open('note_add', [], 'class="noteform"') ?>

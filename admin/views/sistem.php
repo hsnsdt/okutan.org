@@ -4,12 +4,27 @@ declare(strict_types=1);
 if (!defined('ADM_DIR')) exit; // yalnızca admin/index.php içinden
 $tab = in_array($_GET['tab'] ?? '', ['genel', 'hatalar', 'jshata', 'veritabani', 'yedek', 'denetim'], true) ? $_GET['tab'] : 'genel';
 ?>
-<h1>Sistem</h1>
-<nav class="tabs"><?php foreach (['genel' => 'Genel', 'hatalar' => 'PHP hataları', 'jshata' => 'JS hataları', 'veritabani' => 'Veritabanı', 'yedek' => 'Yedekler', 'denetim' => 'Denetim kaydı'] as $k => $l): ?><a href="./?view=sistem&amp;tab=<?= $k ?>"<?= $k === $tab ? ' aria-current="page"' : '' ?>><?= h($l) ?></a><?php endforeach ?></nav>
+<?php $links = []; foreach (['genel' => 'Genel', 'hatalar' => 'PHP hataları', 'jshata' => 'JS hataları', 'veritabani' => 'Veritabanı', 'yedek' => 'Yedekler', 'denetim' => 'Denetim kaydı'] as $k => $l) $links['./?view=sistem&tab=' . $k] = $l;
+echo page_title('Sistem', 'Sağlık, zamanlanmış görevler, hatalar, veritabanı, yedekler ve denetim kaydı', seg_nav($links, './?view=sistem&tab=' . $tab, 'Bölüm')); ?>
 <?php foreach (path_warnings() as $w): ?><div class="flash err"><?= h($w) ?></div><?php endforeach ?>
 
-<?php if ($tab === 'genel'): ?>
-<section class="card"><div class="row between"><h2>Sağlık kontrolü</h2><?= form_open('health_run', ['tab' => 'genel']) ?><button class="btn" type="submit">Şimdi kontrol et</button></form></div>
+<?php if ($tab === 'genel'):
+// Üstte dört durum kutucuğu: sağlık, oyun testi, cron, yedek
+$tile = fn(string $cls, string $ic, string $l, string $v, string $sub, string $href) => '<a class="tile ' . $cls . '" href="' . h($href) . '"><span class="ti">' . adm_icon($ic) . '</span><span><span class="tl">' . h($l) . '</span><span class="tv" style="display:block">' . h($v) . '</span><span class="ts">' . h($sub) . '</span></span></a>';
+try {
+    $hl = health_last(); $hBad = $hl ? count(array_filter($hl['res'], fn($r) => !$r['ok'])) : null;
+    $e2 = json_decode((string)(setting_get('e2e_last', true) ?? ''), true); $eBad = $e2 ? count(array_filter($e2['res'], fn($r) => !$r['ok'])) : null;
+    $cBad = 0; foreach (cron_status() as $c) if ($c['stale'] || $c['status'] === 'error') $cBad++;
+    $bk = null; try { $bl0 = backup_list(); $bk = $bl0 ? $bl0[0]['time'] : null; } catch (Throwable $e) { }
+    echo '<div class="tiles">'
+        . $tile($hBad === null ? '' : ($hBad ? 'bad' : 'ok'), 'site', 'Site sağlığı', $hBad === null ? 'Kontrol yok' : ($hBad ? $hBad . ' adres sorunlu' : 'Bütün adresler açık'), $hl ? 'son kontrol ' . tr_ago($hl['at']) : 'aşağıdan başlat', '#saglik')
+        . $tile($eBad === null ? '' : ($eBad ? 'bad' : (strtotime($e2['at']) < time() - 3 * 86400 ? 'warn' : 'ok')), 'oyunlar', 'Oyun testi', $eBad === null ? 'Sonuç yok' : ($eBad ? $eBad . ' oyun bozuk' : count($e2['res']) . ' oyun çalışıyor'), $e2 ? tr_ago($e2['at']) : 'bilgisayardaki görev', '#oyuntesti')
+        . $tile($cBad ? 'warn' : 'ok', 'etkin', 'Zamanlanmış görevler', $cBad ? $cBad . ' görevde sorun' : 'Hepsi yolunda', count(CRONS) . ' görev', '#cron')
+        . $tile(!$bk ? 'bad' : ($bk < time() - 26 * 3600 ? 'warn' : 'ok'), 'indir', 'Son yedek', $bk ? tr_ago(date('Y-m-d H:i:s', $bk)) : 'Yedek yok', $bk ? date('d.m.Y H:i', $bk) : 'Yedekler sekmesi', './?view=sistem&tab=yedek')
+        . '</div>';
+} catch (Throwable $e) { echo err_box($e, 'Durum özeti'); }
+?>
+<section class="card" id="saglik"><div class="row between"><h2>Sağlık kontrolü</h2><?= form_open('health_run', ['tab' => 'genel']) ?><button class="btn" type="submit">Şimdi kontrol et</button></form></div>
 <?php try { $hl = health_last(); if (!$hl): ?><p class="muted">Henüz kontrol yapılmadı.</p><?php else: ?>
 <p class="muted small">Son kontrol: <?= h(tr_ago($hl['at'])) ?> · Adresler config.php → HEALTH_URLS</p>
 <div class="tw"><table class="small"><thead><tr><th>Adres</th><th class="r">HTTP</th><th class="r">Süre</th><th>Sonuç</th></tr></thead><tbody>
@@ -17,7 +32,7 @@ $tab = in_array($_GET['tab'] ?? '', ['genel', 'hatalar', 'jshata', 'veritabani',
 </tbody></table></div><?php endif; } catch (Throwable $e) { echo err_box($e, 'Sağlık sonucu okunamadı'); } ?>
 </section>
 
-<section class="card"><h2>Oyun testi <span class="muted small">(gerçek tarayıcıda, bilgisayardaki zamanlanmış görevden)</span></h2>
+<section class="card" id="oyuntesti"><div class="ch"><h2>Oyun testi</h2><span class="muted small">gerçek tarayıcıda, bilgisayardaki zamanlanmış görevden</span></div>
 <?php try { $e2 = json_decode((string)(setting_get('e2e_last', true) ?? ''), true); if (!$e2): ?>
   <p class="muted">Henüz sonuç gelmedi. Bilgisayardaki "okutan oyun testi" görevi her gece çalışır; bilgisayar kapalıysa o gün atlanır. Elle: <code>node tools/oyun-testi.mjs</code></p>
 <?php else: ?>
@@ -28,7 +43,7 @@ $tab = in_array($_GET['tab'] ?? '', ['genel', 'hatalar', 'jshata', 'veritabani',
 <?php endif; } catch (Throwable $e) { echo err_box($e, 'Oyun testi okunamadı'); } ?>
 </section>
 
-<section class="card"><h2>Cron durumu</h2>
+<section class="card" id="cron"><h2>Zamanlanmış görevler (cron)</h2>
 <?php try { $cs = cron_status(); ?>
 <div class="tw"><table class="small"><thead><tr><th>İş</th><th>Zamanlama</th><th>Son çalışma</th><th>Sonuç</th></tr></thead><tbody>
 <?php foreach ($cs as $k => $c): ?><tr><td><?= h($c['label']) ?></td><td><code><?= h($c['sched']) ?></code></td>

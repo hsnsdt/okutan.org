@@ -11,7 +11,9 @@ $cc = function (string $c): string {
 $dev = fn($d) => ['MOBILE' => 'Telefon', 'DESKTOP' => 'Bilgisayar', 'TABLET' => 'Tablet'][$d] ?? $d;
 $rel = fn($u) => strpos($u, site_url()) === 0 ? (substr($u, strlen(site_url())) ?: '/') : $u;
 ?>
-<h1>Google arama</h1>
+<?php $sekme = ['arama' => 'Arama performansı', 'indeks' => 'İndeks durumu', 'haritalar' => 'Site haritaları', 'indexnow' => 'IndexNow'];
+$links = []; foreach ($sekme as $k => $l) $links['./?view=google&tab=' . $k] = $l;
+echo page_title('Google arama', 'Search Console mülkü <code>' . h(gsc_site()) . '</code>' . ($st['ok'] ? '' : ' · bağlı değil'), $st['ok'] ? seg_nav($links, './?view=google&tab=' . $tab, 'Bölüm') : ''); ?>
 <?php if (!$st['ok'] || $st['warn']): ?>
 <section class="card">
   <h2>Search Console bağlantısı</h2>
@@ -34,7 +36,6 @@ $rel = fn($u) => strpos($u, site_url()) === 0 ? (substr($u, strlen(site_url())) 
 <?php endif;
 if (!$st['ok'] && $tab !== 'indexnow') { echo '<p><a href="./?view=google&amp;tab=indexnow">IndexNow (Bing, Yandex) sekmesi</a> Search Console olmadan da çalışır.</p>'; return; } ?>
 
-<nav class="tabs"><?php foreach (['arama' => 'Arama performansı', 'indeks' => 'İndeks durumu', 'haritalar' => 'Site haritaları', 'indexnow' => 'IndexNow'] as $k => $l): ?><a href="./?view=google&amp;tab=<?= $k ?>"<?= $k === $tab ? ' aria-current="page"' : '' ?>><?= h($l) ?></a><?php endforeach ?></nav>
 
 <?php if ($tab === 'indexnow'):
 $last = json_decode((string)(setting_get('indexnow_last', true) ?? ''), true);
@@ -49,19 +50,25 @@ $liste = implode("\n", array_slice(sitemap_urls(), 0, 200)); ?>
 </section>
 <?php elseif ($tab === 'arama'):
 try { $d = gsc_dashboard(); $g = $d['range']; ?>
-<div class="row between"><p class="muted small">Mülk: <code><?= h(gsc_site()) ?></code> · Son 28 gün: <?= tr_date($g['start']) ?> – <?= tr_date($g['end']) ?> (önceki: <?= tr_date($g['pstart']) ?> – <?= tr_date($g['pend']) ?>). Google'ın kesinleşmiş verisi 2-3 gün geriden gelir. Önbellek 6 saat; son çekim <?= h(tr_ago($d['fetched_at'])) ?>.</p>
+<div class="row between wrap"><p class="muted small" style="margin:0">Son 28 gün: <?= tr_date($g['start']) ?> – <?= tr_date($g['end']) ?> (önceki: <?= tr_date($g['pstart']) ?> – <?= tr_date($g['pend']) ?>). Google'ın kesinleşmiş verisi 2-3 gün geriden gelir. Önbellek 6 saat; son çekim <?= h(tr_ago($d['fetched_at'])) ?>.</p>
 <?= form_open('gsc_refresh', ['tab' => 'arama']) ?><button class="btn ghost" type="submit">Yenile</button></form></div>
-<div class="kpis k4">
-  <?= kpi('Tıklama', nf($d['tot']['clicks']) . ' ' . delta_html($d['tot']['clicks'], $d['ptot']['clicks'])) ?>
-  <?= kpi('Gösterim', nf($d['tot']['impressions']) . ' ' . delta_html($d['tot']['impressions'], $d['ptot']['impressions'])) ?>
-  <?= kpi('Tıklama oranı', '%' . nf($d['tot']['ctr'] * 100, 1) . ' ' . delta_html($d['tot']['ctr'], $d['ptot']['ctr'])) ?>
-  <?= kpi('Ortalama sıra', nf($d['tot']['position'], 1) . ' ' . delta_html($d['tot']['position'], $d['ptot']['position'], true), 'küçük olan iyi') ?>
+<?php
+$cur = []; $prv = [];
+for ($x = $g['start']; $x <= $g['end']; $x = day_add($x, 1)) $cur[$x] = $d['daily'][$x] ?? [0, 0, 0, 0];
+for ($x = $g['pstart']; $x <= $g['pend']; $x = day_add($x, 1)) $prv[$x] = $d['daily'][$x] ?? [0, 0, 0, 0];
+$lb = array_map('lbl_dm', array_keys($cur)); ?>
+<div class="kcs k4c">
+  <?= kpi_card('trafik', 'Tıklama', nf($d['tot']['clicks']), delta_html($d['tot']['clicks'], $d['ptot']['clicks']), 'önceki 28 güne göre', spark(array_column($cur, 0))) ?>
+  <?= kpi_card('goz', 'Gösterim', nf($d['tot']['impressions']), delta_html($d['tot']['impressions'], $d['ptot']['impressions']), 'aramada görünme', spark(array_column($cur, 1))) ?>
+  <?= kpi_card('etkin', 'Tıklama oranı', '%' . nf($d['tot']['ctr'] * 100, 1), delta_html($d['tot']['ctr'], $d['ptot']['ctr']), 'tıklama / gösterim') ?>
+  <?= kpi_card('google', 'Ortalama sıra', nf($d['tot']['position'], 1), delta_html($d['tot']['position'], $d['ptot']['position'], true), 'küçük olan iyi') ?>
 </div>
-<?php $daily = []; foreach ($d['daily'] as $day => $v) if ($day >= $g['start']) $daily[$day] = $v; ?>
-<div class="grid2">
-  <section class="card"><h2>Günlük tıklama</h2><?= bar_chart(array_map(fn($v) => [$v[0], null], $daily), 'Gün', 'Tıklama', null, 'lbl_dm') ?></section>
-  <section class="card"><h2>Günlük gösterim</h2><?= bar_chart(array_map(fn($v) => [$v[1], null], $daily), 'Gün', 'Gösterim', null, 'lbl_dm') ?></section>
-</div>
+<section class="card">
+  <div class="ch"><h2>Günlük</h2><span class="muted small">kesikli çizgi önceki 28 gün</span>
+    <div class="seg mini" data-tabs="gsc" role="tablist" aria-label="Grafik"><button type="button" role="tab" data-pane="gT" aria-selected="true">Tıklama</button><button type="button" role="tab" data-pane="gG" aria-selected="false">Gösterim</button></div></div>
+  <div id="gT" role="tabpanel"><?= trend_chart(array_column($cur, 0), array_column($prv, 0), $lb, 'Tıklama', 'Önceki dönem') ?></div>
+  <div id="gG" role="tabpanel" hidden><?= trend_chart(array_column($cur, 1), array_column($prv, 1), $lb, 'Gösterim', 'Önceki dönem') ?></div>
+</section>
 
 <?php $tbl = function (array $rows, array $cols, int $lim = 25) { // $cols: [başlık => fn(row)]
     if (!$rows) return '<p class="muted">Veri yok.</p>';
@@ -72,11 +79,11 @@ try { $d = gsc_dashboard(); $g = $d['range']; ?>
     return $s . '</tbody></table></div>' . (count($rows) > $lim ? '<p class="muted small">İlk ' . $lim . ' / ' . count($rows) . ' satır.</p>' : '');
 };
 $num = ['#Gösterim' => fn($r) => nf($r['impressions']), '#Tık' => fn($r) => nf($r['clicks']), '#TO' => fn($r) => '%' . nf($r['ctr'] * 100, 1), '#Sıra' => fn($r) => nf($r['position'], 1)]; ?>
-<section class="card"><div class="row between"><h2>En çok gösterim alan sorgular</h2><a class="csv" href="./?csv=gsc&amp;d=queries">CSV</a></div><?= $tbl($d['queries'], ['Sorgu' => fn($r) => h($r['keys'][0])] + $num) ?></section>
-<section class="card"><h2>Fırsatlar <span class="muted small">(8–20. sıra: "2. sayfa")</span></h2>
+<section class="card"><div class="ch"><h2>En çok gösterim alan sorgular</h2><a class="csv" href="./?csv=gsc&amp;d=queries">CSV</a></div><?= $tbl($d['queries'], ['Sorgu' => fn($r) => h($r['keys'][0])] + $num) ?></section>
+<section class="card"><div class="ch"><h2>Fırsatlar</h2><span class="pill warn">8–20. sıra · 2. sayfa</span></div>
   <p class="muted small">Bu sorgularda ilk sayfaya yakınsın. Sayfanın başlığını, açıklamasını ve metnini bu sorguya göre güçlendirmek en hızlı kazançtır.</p>
   <?= $tbl($d['opps'], ['Sorgu' => fn($r) => h($r['keys'][0]), 'Sayfa' => fn($r) => '<span class="path">' . h($rel($r['keys'][1])) . '</span>'] + $num) ?></section>
-<section class="card"><div class="row between"><h2>Sayfalar</h2><a class="csv" href="./?csv=gsc&amp;d=pages">CSV</a></div><?= $tbl($d['pages'], ['Sayfa' => fn($r) => '<a class="path" href="' . h($r['keys'][0]) . '" target="_blank" rel="noopener">' . h($rel($r['keys'][0])) . '</a>'] + $num, 50) ?></section>
+<section class="card"><div class="ch"><h2>Sayfalar</h2><a class="csv" href="./?csv=gsc&amp;d=pages">CSV</a></div><?= $tbl($d['pages'], ['Sayfa' => fn($r) => '<a class="path" href="' . h($r['keys'][0]) . '" target="_blank" rel="noopener">' . h($rel($r['keys'][0])) . '</a>'] + $num, 50) ?></section>
 <div class="grid2">
   <section class="card"><h2>Ülke</h2><?= $tbl($d['countries'], ['Ülke' => fn($r) => h($cc($r['keys'][0]))] + $num, 15) ?></section>
   <section class="card"><h2>Cihaz</h2><?= $tbl($d['devices'], ['Cihaz' => fn($r) => h($dev($r['keys'][0]))] + $num) ?></section>
@@ -88,11 +95,11 @@ try {
     $s = inspect_summary();
     $groups = rows("SELECT coverage, COUNT(*) n FROM adm_inspect WHERE in_list = 1 AND checked_at IS NOT NULL GROUP BY coverage ORDER BY n DESC");
     $list = rows('SELECT * FROM adm_inspect WHERE in_list = 1 ORDER BY verdict = \'PASS\', checked_at IS NULL, url'); ?>
-<div class="kpis k4">
-  <?= kpi('Listede', nf($s['total']), 'site haritası + elle liste') ?>
-  <?= kpi('Dizinde', nf($s['indexed'])) ?>
-  <?= kpi('Dizinde değil', nf($s['notindexed'])) ?>
-  <?= kpi('Bugünkü kota', nf(inspect_quota_used()) . ' / ' . nf((int)cfg('INSPECT_DAILY_QUOTA', 2000))) ?>
+<div class="kcs k4c">
+  <?= kpi_card('ara', 'Listede', nf($s['total']), '', 'site haritası + elle liste') ?>
+  <?= kpi_card('tik', 'Dizinde', nf($s['indexed']), $s['total'] ? '<span class="dl up">%' . nf($s['indexed'] / max(1, $s['total']) * 100) . '</span>' : '', 'Google dizininde') ?>
+  <?= kpi_card('uyari', 'Dizinde değil', nf($s['notindexed']), '', 'aşağıda nedenleri') ?>
+  <?= kpi_card('etkin', 'Bugünkü kota', nf(inspect_quota_used()), '', '/ ' . nf((int)cfg('INSPECT_DAILY_QUOTA', 2000)) . ' denetim') ?>
 </div>
 <div class="row"><?= form_open('inspect_run', ['tab' => 'indeks']) ?><button class="btn" type="submit">20 adres denetle</button></form>
 <p class="muted small">Her basışta en fazla 20 adres: önce hiç denetlenmemişler, sonra en eski denetlenenler; son 7 günde denetlenenler atlanır. Liste: <code><?= h((string)cfg('INSPECT_SITEMAP', site_url() . '/sitemap.xml')) ?></code></p></div>

@@ -121,9 +121,9 @@ function stack_bar(array $parts): string
     $tot = array_sum(array_column($parts, 1));
     if ($tot <= 0) return '<p class="muted">Henüz veri yok.</p>';
     $s = '<div class="stack" role="img" aria-label="' . h(implode(', ', array_map(fn($p) => $p[0] . ' %' . nf($p[1] / $tot * 100), $parts))) . '">';
-    foreach ($parts as $i => [$l, $n]) $s .= '<span class="s' . ($i % 4) . '" style="width:' . round($n / $tot * 100, 2) . '%" data-t="' . h($l . ': ' . nf($n) . ' (%' . nf($n / $tot * 100) . ')') . '"></span>';
+    foreach ($parts as $i => [$l, $n]) $s .= '<span class="s' . ($i % 5) . '" style="width:' . round($n / $tot * 100, 2) . '%" data-t="' . h($l . ': ' . nf($n) . ' (%' . nf($n / $tot * 100) . ')') . '"></span>';
     $s .= '</div><ul class="stackleg">';
-    foreach ($parts as $i => [$l, $n]) $s .= '<li><i class="s' . ($i % 4) . '"></i>' . h($l) . ' <b>%' . nf($n / $tot * 100) . '</b></li>';
+    foreach ($parts as $i => [$l, $n]) $s .= '<li><i class="s' . ($i % 5) . '"></i>' . h($l) . ' <b>%' . nf($n / $tot * 100) . '</b></li>';
     return $s . '</ul>';
 }
 
@@ -155,6 +155,20 @@ function sayfa_ad(string $p): string
     if ($ad === null) foreach (GAMES as [$name, $path]) if ($p === $path) { $ad = $name; break; }
     return $ad === null ? '<span class="path" title="' . h($p) . '">' . h($p) . '</span>'
         : '<span title="' . h($p) . '">' . h($ad) . '</span> <span class="muted small path">' . h($p) . '</span>';
+}
+
+/** Ekran başlığı: H1 + tek satır açıklama (HTML) + sağda araçlar (dönem / sekme seçici, düğmeler). */
+function page_title(string $title, string $sub = '', string $tools = ''): string
+{
+    return '<div class="pano-h"><div><h1>' . h($title) . '</h1>' . ($sub !== '' ? '<p class="muted">' . $sub . '</p>' : '') . '</div>'
+        . ($tools !== '' ? '<div class="pano-tools">' . $tools . '</div>' : '') . '</div>';
+}
+/** Bağlantılı seçici (dönem, sekme): [href => etiket]; $cur seçili href. */
+function seg_nav(array $items, string $cur, string $label = 'Seçim'): string
+{
+    $s = '<nav class="seg" aria-label="' . h($label) . '">';
+    foreach ($items as $href => $l) $s .= '<a href="' . h($href) . '"' . ($href === $cur ? ' aria-current="page"' : '') . '>' . h($l) . '</a>';
+    return $s . '</nav>';
 }
 
 /** Saate göre selamlama (Europe/Istanbul). */

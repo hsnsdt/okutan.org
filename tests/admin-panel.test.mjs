@@ -65,7 +65,7 @@ test('giriş, CSRF, ekranlar ve canlı sayı', { skip: skipHttp }, async () => {
   assert.equal(r.status, 303);
   assert.match(await (await req('/admin/?view=notlar')).text(), /CSRF/);
 
-  for (const v of ['ozet', 'trafik', 'hiz', 'google', 'oyunlar', 'oyun&k=batak', 'balon', 'sohbet', 'sistem', 'sistem&tab=jshata', 'sistem&tab=denetim', 'duyuru', 'bildirim', 'notlar', 'ara&q=test', 'hesap', 'rapor']) {
+  for (const v of ['ozet', 'ozet&p=1', 'trafik', 'hiz', 'google', 'oyunlar', 'oyun&k=batak', 'kelime', 'kelime&p=30', 'balon', 'sohbet', 'sistem', 'sistem&tab=jshata', 'sistem&tab=denetim', 'duyuru', 'bildirim', 'notlar', 'ara&q=test', 'hesap', 'rapor']) {
     const t = await (await req('/admin/?view=' + v)).text();
     assert.doesNotMatch(t, /Fatal error|Ekran yüklenemedi/, v);
     assert.match(t, /<h1[^>]*>/, v);
