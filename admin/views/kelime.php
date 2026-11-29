@@ -18,7 +18,8 @@ echo page_title('Kelime Bulucu', 'Trafik, aramalar ve içerik fikirleri · <a hr
 $bolum = function (string $a, string $b) use ($KB, $BOLUM): array {
     $o = array_fill_keys(array_keys($BOLUM), 0); $o['diger'] = 0;
     foreach (rows("SELECT val, SUM(n) n FROM stats_dim WHERE dim = 'page' AND day BETWEEN ? AND ? AND val LIKE ? GROUP BY val", [$a, $b, $KB . '%']) as $r) {
-        $v = preg_replace('~index\.html$~', '', (string)$r['val']);
+        // Sayfa boyutu tam yolu tutar (/kelime-bulucu/kelime/kontak/); kelime, liste ve sözlük alt sayfaları path_group() ile tek satıra toplanır
+        $v = path_group((string)preg_replace('~index\.html$~', '', (string)$r['val']));
         if (isset($o[$v])) $o[$v] += (int)$r['n']; else $o['diger'] += (int)$r['n'];
     }
     return $o;
