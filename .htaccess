@@ -10,6 +10,12 @@
   RewriteCond %{HTTP_HOST} ^www\. [NC]
   RewriteRule ^ https://okutan.org%{REQUEST_URI} [L,R=301]
 
+  # Alan adının eski sahibinden kalan adresler: 410 (kalıcı olarak yok). Google 404'ten daha çabuk dizinden düşürür;
+  # sayaçlı 404 sayfası yüklenmediği için panel istatistiğine de girmez. Kökte "-1234/" ile biten makale adresleri
+  # (ör. /tc-ile-kredi-notu-sorgulama-4286/) ve bilinen tek tek adresler. Sitede bu kalıba uyan adres yok.
+  RewriteRule ^[a-z0-9-]+-[0-9]{3,6}/?$ - [G,L]
+  RewriteRule ^associations/?$ - [G,L]
+
   # Kelime Bulucu: kelime ve liste sayfalarını PHP üretir (adreslerde Türkçe karakter yok; eski adresler 301 ile yönlenir)
   RewriteRule ^kelime-bulucu/kelime/([^/]+)/?$ kelime-bulucu/kelime.php?k=$1 [B,L,QSA]
   RewriteRule ^kelime-bulucu/liste/?$ kelime-bulucu/liste.php [L,QSA]
