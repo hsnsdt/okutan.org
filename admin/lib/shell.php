@@ -32,6 +32,7 @@ function adm_icon(string $k): string
         'duyuru' => '<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/>',
         'tema' => '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
         'cikis' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+        'menu' => '<path d="M4 6h16M4 12h16M4 18h10"/>',
         'goz' => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
         'kisi' => '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
         'etkin' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -197,6 +198,7 @@ function page_head(string $title, string $view = '', bool $menu = true): void
         try { foreach (attention_items() as $a) { $badges[$a[2]] = ($badges[$a[2]] ?? 0) + 1; $badges['ozet'] = ($badges['ozet'] ?? 0) + 1; } }
         catch (Throwable $e) { $badges['sistem'] = '!'; }
     }
+    $GLOBALS['adm_badges'] = $badges;
     ?><!doctype html>
 <html lang="tr">
 <head>
@@ -206,26 +208,40 @@ function page_head(string $title, string $view = '', bool $menu = true): void
 <title><?= h($title) ?> · Yönetim</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="./panel.css?v=11">
-<script nonce="<?= h($n) ?>">try { localStorage.setItem('ok_admin_optout', '1'); var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+<link rel="stylesheet" href="./panel.css?v=14">
+<script nonce="<?= h($n) ?>">try { localStorage.setItem('ok_admin_optout', '1'); var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); if (localStorage.getItem('adm_side') === 'dar') document.documentElement.classList.add('dar'); } catch (e) {}</script>
 </head>
 <body>
-<?php if ($menu): ?>
+<?php if ($menu):
+    // Üst çubuktaki konum: "Grup / Ekran" (menü dışı ekranlarda yalnızca ekran adı)
+    $grpOf = ''; foreach (adm_menu() as $g => $items) if (isset($items[$view])) $grpOf = $g;
+    $brand = '<span class="dot" aria-hidden="true">o</span><span class="lbl">okutan.org <span class="sub">yönetim</span></span>';
+    $badge = fn(string $k) => !empty($badges[$k]) ? '<b class="badge">' . h($badges[$k]) . '</b>' : '';
+?>
+<div class="layout">
+<nav class="side" id="side" aria-label="Panel menüsü">
+  <div class="side-top"><a class="brand" href="./"><?= $brand ?></a></div>
+  <div class="side-nav">
+<?php foreach (adm_menu() as $group => $items): ?>
+    <div class="grp"><?= h($group) ?></div>
+    <ul><?php foreach ($items as $k => $label): ?><li><a href="./?view=<?= h($k) ?>" title="<?= h($label) ?>"<?= $k === $view ? ' aria-current="page"' : '' ?>><?= adm_icon($k) ?><span class="lbl"><?= h($label) ?></span><?= $badge($k) ?></a></li><?php endforeach ?></ul>
+<?php endforeach ?>
+  </div>
+  <div class="side-foot">
+    <a class="side-live" href="./?view=ozet" title="Şu an sitede"><span class="ldw" aria-hidden="true"><span class="livedot"></span></span><span class="lbl"><b data-live-n>…</b> kişi sitede</span></a>
+    <?php foreach (adm_links() as $u => $l): ?><a href="<?= h($u) ?>" target="_blank" rel="noopener" title="<?= h($l) ?>"><?= adm_icon('site') ?><span class="lbl"><?= h($l) ?></span></a><?php endforeach ?>
+  </div>
+</nav>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<div class="col">
 <header class="bar">
-  <a class="brand" href="./"><span class="dot" aria-hidden="true">o</span>okutan.org <span class="sub">yönetim</span></a>
-  <form class="search" method="get" action="./" role="search"><input type="hidden" name="view" value="ara"><input id="q" type="search" name="q" placeholder="Ara ( / )" value="<?= h($view === 'ara' ? ($_GET['q'] ?? '') : '') ?>" aria-label="Panelde ara"></form>
+  <button type="button" class="iconbtn" id="sideBtn" aria-controls="side" aria-label="Menüyü daralt ya da aç" title="Menüyü daralt ya da aç"><?= adm_icon('menu') ?></button>
+  <a class="brand mob" href="./"><?= $brand ?></a>
+  <div class="crumbs"><?= $grpOf !== '' ? '<span class="muted">' . h($grpOf) . '</span><span class="muted">/</span>' : '' ?><span><?= h(adm_views()[$view] ?? $title) ?></span></div>
+  <form class="search" method="get" action="./" role="search"><input type="hidden" name="view" value="ara"><?= adm_icon('ara') ?><input id="q" type="search" name="q" placeholder="Panelde ara" value="<?= h($view === 'ara' ? ($_GET['q'] ?? '') : '') ?>" aria-label="Panelde ara"><kbd aria-hidden="true">/</kbd></form>
   <button type="button" class="iconbtn" id="themeBtn" aria-label="Açık / koyu tema" title="Açık / koyu tema"><?= adm_icon('tema') ?></button>
   <?= form_open('logout', [], 'class="out"') ?><button type="submit" class="iconbtn" aria-label="Çıkış" title="Çıkış"><?= adm_icon('cikis') ?></button></form>
 </header>
-<div class="layout">
-<nav class="side" aria-label="Panel menüsü">
-<?php foreach (adm_menu() as $group => $items): ?>
-  <div class="grp"><?= h($group) ?></div>
-  <ul><?php foreach ($items as $k => $label): ?><li><a href="./?view=<?= h($k) ?>"<?= $k === $view ? ' aria-current="page"' : '' ?>><?= adm_icon($k) ?><span class="lbl"><?= h($label) ?></span><?php if (!empty($badges[$k])): ?><b class="badge"><?= h($badges[$k]) ?></b><?php endif ?></a></li><?php endforeach ?></ul>
-<?php endforeach ?>
-  <div class="grp">Bağlantılar</div>
-  <ul><?php foreach (adm_links() as $u => $l): ?><li><a href="<?= h($u) ?>" target="_blank" rel="noopener"><?= adm_icon('site') ?><span class="lbl"><?= h($l) ?></span></a></li><?php endforeach ?></ul>
-</nav>
 <main class="main">
 <?php else: ?>
 <main class="main solo">
@@ -236,8 +252,17 @@ function page_foot(): void
 {
     ?>
 </main>
-<?= !empty($GLOBALS['adm_layout']) ? '</div>' : '' ?>
-<script nonce="<?= h(adm_nonce()) ?>" src="./panel.js?v=6"></script>
+<?php if (!empty($GLOBALS['adm_layout'])):
+    // Telefonda alt sekme çubuğu: en sık açılan dört ekran + bütün menüyü açan düğme
+    $v = $GLOBALS['adm_view'] ?? ''; ?>
+</div><!-- .col -->
+<nav class="tabbar" aria-label="Hızlı menü">
+  <?php foreach (['ozet' => 'Özet', 'trafik' => 'Trafik', 'oyunlar' => 'Oyunlar', 'sohbet' => 'Sohbet'] as $k => $l): ?><a href="./?view=<?= $k ?>"<?= $k === $v ? ' aria-current="page"' : '' ?>><?= adm_icon($k) ?><span><?= h($l) ?></span><?= !empty($GLOBALS['adm_badges'][$k]) ? '<b class="badge">' . h($GLOBALS['adm_badges'][$k]) . '</b>' : '' ?></a><?php endforeach ?>
+  <button type="button" id="menuBtn" aria-controls="side"><?= adm_icon('menu') ?><span>Menü</span></button>
+</nav>
+</div><!-- .layout -->
+<?php endif ?>
+<script nonce="<?= h(adm_nonce()) ?>" src="./panel.js?v=7"></script>
 </body>
 </html>
 <?php

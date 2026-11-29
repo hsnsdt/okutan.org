@@ -21,6 +21,21 @@
   function nState() { if (!ns) return; ns.textContent = !window.Notification ? 'Bu tarayıcı desteklemiyor.' : Notification.permission === 'granted' ? 'Açık ✓' : Notification.permission === 'denied' ? 'Tarayıcıda engellenmiş: site ayarlarından izin ver.' : 'Kapalı'; }
   if (nb) { nState(); nb.addEventListener('click', function () { if (window.Notification) Notification.requestPermission().then(nState); }); }
 
+  // Kart içi sekmeler: [data-tabs] içindeki button[data-pane] ilgili bölmeyi açar (seçim localStorage'da, anahtar data-tabs)
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tabs]'), function (box) {
+    var key = 'adm_tab_' + box.getAttribute('data-tabs'), bs = box.querySelectorAll('button[data-pane]');
+    function sec(id) {
+      Array.prototype.forEach.call(bs, function (b) {
+        var on = b.getAttribute('data-pane') === id, p = document.getElementById(b.getAttribute('data-pane'));
+        b.setAttribute('aria-selected', String(on)); if (p) p.hidden = !on;
+      });
+      try { localStorage.setItem(key, id); } catch (e) {}
+    }
+    Array.prototype.forEach.call(bs, function (b) { b.addEventListener('click', function () { sec(b.getAttribute('data-pane')); }); });
+    var kayit = null; try { kayit = localStorage.getItem(key); } catch (e) {}
+    if (kayit && document.getElementById(kayit) && box.querySelector('button[data-pane="' + kayit + '"]')) sec(kayit);
+  });
+
   // Yazdırılabilir rapor
   var pb = document.getElementById('printBtn');
   if (pb) pb.addEventListener('click', function () { window.print(); });
@@ -82,9 +97,29 @@
     fstart();
   }
 
-  // Telefonda alt menü: açık ekranı görünür alana kaydır.
-  var cur = document.querySelector('.side a[aria-current]');
-  if (cur && window.matchMedia('(max-width: 860px)').matches) { try { cur.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }
+  // Yan menü: masaüstünde daralt / genişlet (localStorage adm_side), telefonda soldan açılan çekmece.
+  var root = document.documentElement, mq = window.matchMedia('(max-width: 860px)');
+  var side = document.getElementById('side');
+  function drawer(open) {
+    root.classList.toggle('menu-acik', open);
+    var mb = document.getElementById('menuBtn'); if (mb) mb.setAttribute('aria-expanded', String(open));
+    if (open && side) { var a = side.querySelector('a[aria-current]') || side.querySelector('a'); if (a) a.focus({ preventScroll: true }); }
+  }
+  var sideBtn = document.getElementById('sideBtn');
+  if (sideBtn) sideBtn.addEventListener('click', function () {
+    if (mq.matches) { drawer(!root.classList.contains('menu-acik')); return; }
+    var dar = root.classList.toggle('dar');
+    try { localStorage.setItem('adm_side', dar ? 'dar' : ''); } catch (e) {}
+  });
+  var menuBtn = document.getElementById('menuBtn');
+  if (menuBtn) menuBtn.addEventListener('click', function () { drawer(!root.classList.contains('menu-acik')); });
+  var scrim = document.getElementById('scrim');
+  if (scrim) scrim.addEventListener('click', function () { drawer(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-acik')) { drawer(false); if (menuBtn) menuBtn.focus(); } });
+  mq.addEventListener && mq.addEventListener('change', function () { drawer(false); });
+  // Açık ekran menüde görünür olsun (uzun menüde aşağıda kalırsa)
+  var cur = side && side.querySelector('a[aria-current]');
+  if (cur && !mq.matches) { try { cur.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
 
   // Açık / koyu tema (sitenin "theme" ayarıyla ortak; gömülü oyun yönetimine de uygulanır).
   var themeBtn = document.getElementById('themeBtn');

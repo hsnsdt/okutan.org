@@ -60,7 +60,7 @@ Sedat Okutan'ın kişisel sitesi ve tarayıcı oyunları. Statik HTML/CSS/vanill
 - Cron'lar: yedek 03:30 (Pazartesi kopyası Telegram'a, `BACKUP_TELEGRAM`), sağlık saatlik, rapor Pazartesi 09:00, aylık rapor ayın 1'i 09:00, uyarı 15 dk'da bir (sunucu daha sık cron'a izin vermiyor, `*/5` yazılsa da `*/15`'e çevriliyor; şikâyet, şüpheli skor, `ALERT_ONLINE`), indeks 04:15 (20 adres, düşen/giren Telegram'a). cPanel'de CLI satırları; `CRONS` (lib/system.php) panelde durum ve satırları gösterir.
 - Şifre: panelden değişir (`adm_settings.admin_pass_hash`, sürüm `admin_pass_ver` değişince öbür oturumlar düşer); config'teki `ADMIN_PASS_HASH` ilk/kurtarma şifresi, `ADMIN_PASS_RESET => true` paneldekini yok sayıp siler.
 - Testler: `PANEL_PASS=… PHP=C:/xampp/php/php.exe node --test tests/admin-panel.test.mjs` (yerel sunucu + MySQL + yerel admin/config.php; son test IP'yi 15 dk kilitler → `adm_login`'i sil).
-- Görünüm: sitenin paleti (`#ebebe8` zemin, `#ff5a1f` vurgu), Nunito, `html[data-theme]` sitenin `theme` ayarıyla ortak; telefonda menü altta sabit. Menü ikonu `adm_icon()`.
+- Görünüm: sitenin paleti (`#ebebe8` zemin, `#ff5a1f` vurgu), Nunito, `html[data-theme]` sitenin `theme` ayarıyla ortak; yan menü tam boy (masaüstünde ikonlara daraltılır, `html.dar`, localStorage `adm_side`); telefonda alt sekme çubuğu (Özet, Trafik, Oyunlar, Sohbet, Menü) ve soldan açılan menü (`html.menu-acik`). Menü ikonu `adm_icon()`. Kart içi sekmeler `[data-tabs]` + `button[data-pane]` (panel.js).
 - Önbellek temizle: yanıt başlığı `X-LiteSpeed-Purge: *`. Yerelde PHP sunucusu tek iş parçacıklı: sağlık kontrolünü aynı sunucuya yönlendirme (kilitlenir), hedef olarak `python -m http.server 8766` kullan.
 
 ## Sık yapılan hatalar
