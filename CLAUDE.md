@@ -77,6 +77,8 @@ Sedat Okutan'ın kişisel sitesi ve tarayıcı oyunları. Statik HTML/CSS/vanill
 - Dosyalar arası global adlar eşleşmeli (bir kez `bolumler.js` `AteşSuBolumler` tanımladı, `oyun.js` başka adı aradı, canlıda oyun açılmadı). Değişken adlarında yalnızca ASCII kullan.
 - Headless Chrome'da `--virtual-time-budget` ile `requestAnimationFrame` ilerlemez: animasyon/oynanış denemesini gerçek Chrome'da (claude-in-chrome) yap. Headless'ın en küçük pencere genişliği ~500 px: küçük simgeyi büyükten küçülterek üret.
 - Takılan headless Chrome'u kapatırken `taskkill /IM chrome.exe` kullanma (kullanıcının Chrome'unu da kapatır); yalnızca komut satırında `--headless` olan süreçleri durdur.
+- Sunucu (LiteSpeed) `.htaccess`'te `RewriteRule … - [G]` işaretini 410 değil kendi İngilizce 404'üne çeviriyor; 410 için adresi `kaldirildi.php`'ye yönlendir (eski alan adından kalan adresler böyle). Sunucu başlığı `gws` görünür, Google değildir.
+- Yerel panel denemesinde örnek veriyi tek işlemde (transaction) yaz; satır satır yazmak dakikalar sürüyor. Sayfa boyutu (`stats_dim` `page`) tam yolu tutar, Kelime Bulucu alt sayfalarını `path_group()` toplar; örnek veriyi de tam yolla yaz.
 - Windows'ta `mysql -N` çıktısı satır sonunda `\r` taşır; tablo adlarını kullanmadan önce `tr -d '\r'`.
 
 ## Yerel test
