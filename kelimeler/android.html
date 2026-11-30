@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <script src="/assets/oyunlar.js?v=2" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Kelimeler: Online Kelime Oyunu Android için indir (APK, 3.20.0). Türkçe kelime oyunu: rakip bul, günün bulmacası, kelime avı, şehir savaşları. Ücretsiz, reklamsız.">
+<link rel="canonical" href="https://okutan.org/kelimeler/android.html">
 <title data-title-tr="Android İndir — Kelimeler" data-title-en="Android Download — Kelimeler">Android İndir — Kelimeler</title>
 <link rel="preload" href="../assets/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/InterTight-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,31 +16,75 @@
 <link rel="stylesheet" href="site.css?v=5">
 <script src="lang.js"></script>
 <style>
-  .dl-btn {
-    display: inline-flex; align-items: center; gap: 12px;
-    background: linear-gradient(160deg, #8f7cf6, #6c5ce7 60%, #5847d8); color: #fff !important;
-    font-weight: 700; font-size: 17px; text-decoration: none;
-    padding: 16px 26px; border-radius: 12px; margin: 10px 0 6px;
-    box-shadow: 0 12px 28px -12px rgba(108,92,231,.9);
-  }
-  .dl-btn:hover { filter: brightness(1.07); }
-  .dl-btn svg { width: 26px; height: 26px; }
-  .dl-meta { font-size: 13.5px; opacity: .75; margin-top: 4px; word-break: break-all; }
-  /* İndirme rozeti: Google Play gibi 5'ten itibaren, aşağı yuvarlanmış kademeler (5+, 10+, 50+, 100+, 500+, 1.000+ …) */
-  .dl-count { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 8px; padding: 6px 12px 6px 8px;
-    border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--line); color: var(--accent);
-    font-weight: 700; font-size: 14px; }
-  .dl-count[hidden] { display: none; }
-  .dl-count svg { width: 18px; height: 18px; }
-  .dl-trust { background: transparent; color: inherit; opacity: .85; }
-  .dl-trust svg { color: #1f9d55; }
-  .steps { counter-reset: s; list-style: none; padding: 0; }
+  /* Mağaza düzeni: kullanıcıya tanıdık gelsin diye uygulama mağazası sayfası gibi (simge + ad + geliştirici, sayılar şeridi, Yükle, ekran görüntüleri, hakkında) */
+  .ps { margin-bottom: 8px; }
+  .ps-head { display: flex; gap: 20px; align-items: center; }
+  .ps-icon { width: 96px; height: 96px; border-radius: 22px; flex: none; box-shadow: 0 1px 3px rgba(30,27,46,.25), 0 8px 20px -10px rgba(60,40,140,.5); }
+  .ps-tt { min-width: 0; }
+  .ps h1 { font-size: clamp(22px, 3.4vw, 34px); letter-spacing: -.025em; margin: 0 0 4px; line-height: 1.15; }
+  .ps-dev { display: inline-block; font-weight: 700; font-size: 15px; }
+  .ps-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .ps-stats { display: flex; margin: 22px 0 18px; overflow-x: auto; scrollbar-width: none; }
+  .ps-stats::-webkit-scrollbar { display: none; }
+  .ps-st { flex: 1 1 0; min-width: 0; text-align: center; padding: 0 10px; position: relative; display: flex; flex-direction: column; align-items: center; }
+  .ps-st[hidden] { display: none; }
+  .ps-st:not([hidden]) ~ .ps-st::before { content: ""; position: absolute; left: 0; top: 18%; height: 64%; border-left: 1px solid var(--line); }
+  .ps-st b { color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.5; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+  .ps-st b svg { width: 16px; height: 16px; }
+  .ps-st span { color: var(--muted); font-size: 12px; line-height: 1.4; white-space: nowrap; }
+  .ps-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 340px; height: 46px;
+    background: var(--accent); color: #fff !important; border-radius: 10px; font-weight: 700; font-size: 15.5px; text-decoration: none !important;
+    transition: background .15s, box-shadow .15s; box-shadow: 0 8px 20px -12px rgba(108,92,231,.9); }
+  .ps-btn:hover { background: var(--accent-d); }
+  .ps-btn:active { transform: translateY(1px); }
+  .ps-btn svg { width: 20px; height: 20px; }
+  .ps-ok { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+  .ps-ok span { display: inline-flex; align-items: center; gap: 5px; }
+  .ps-ok svg { width: 15px; height: 15px; color: var(--ok); flex: none; }
+  .ps-shots { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 26px -48px 0; padding: 2px 48px 10px; scroll-padding: 0 48px; scrollbar-width: thin; }
+  .ps-shots button { flex: none; padding: 0; border: 0; background: none; cursor: zoom-in; scroll-snap-align: start; border-radius: 12px; }
+  .ps-shots img { display: block; height: 300px; width: auto; aspect-ratio: 645 / 1310; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+  .ps-shots button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .ps-h { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); margin: 26px 0 10px; border: 0; padding: 0; }
+  .ps-h svg { width: 20px; height: 20px; color: var(--muted); }
+  .ps-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+  .ps-chips span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; color: var(--text-dim); }
+  .ps-upd b { display: block; color: var(--ink); font-size: 14px; font-weight: 700; }
+  .ps-upd span { color: var(--muted); font-size: 14px; }
+  .ps-info { margin: 6px 0 0; border-top: 1px solid var(--line); }
+  .ps-info > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .ps-info dt { color: var(--muted); flex: none; }
+  .ps-info dd { color: var(--ink); font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+  .ps-info code { font: 500 12px var(--mono); font-weight: 500; color: var(--text-dim); }
+  /* Büyük görüntü */
+  .ps-lb { position: fixed; inset: 0; z-index: 50; background: rgba(15,13,25,.92); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .ps-lb[hidden] { display: none; }
+  .ps-lb img { max-height: 100%; max-width: 100%; border-radius: 14px; }
+  .ps-lb button { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+  .ps-lb button:hover { background: rgba(255,255,255,.25); }
+  .ps-lb .x { top: 14px; right: 14px; }
+  .ps-lb .ge { left: 14px; top: 50%; margin-top: -22px; }
+  .ps-lb .il { right: 14px; top: 50%; margin-top: -22px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin-left: 0; }
   .steps li { position: relative; padding-left: 42px; margin: 12px 0; }
   .steps li::before {
     counter-increment: s; content: counter(s);
     position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
     background: var(--accent-soft); color: var(--accent); border: 1px solid var(--line);
     display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+  }
+  @media (max-width: 768px) {
+    .ps-head { gap: 16px; }
+    .ps-icon { width: 72px; height: 72px; border-radius: 17px; }
+    .ps-btn { max-width: none; }
+    .ps-shots { margin: 22px -20px 0; padding: 2px 20px 10px; scroll-padding: 0 20px; }
+    .ps-shots img { height: 250px; }
+  }
+  @media (max-width: 360px) {
+    .logo { font-size: 0; gap: 0; } /* dar ekranda üst menü taşmasın: yalnızca simge */
+    .ps-st { padding: 0 6px; }
+    .ps-st b { font-size: 14px; }
+    .ps-st span { font-size: 11px; }
   }
 </style>
 </head>
@@ -60,11 +106,71 @@
 
 <div class="container">
 
+<!-- ══════════ Mağaza düzeni (iki dil ortak) ══════════ -->
+<section class="ps">
+  <div class="ps-head">
+    <img class="ps-icon" src="img/app-icon.webp" width="160" height="160" alt="Kelimeler simgesi">
+    <div class="ps-tt">
+      <h1>Kelimeler: Online Kelime Oyunu</h1>
+      <a class="ps-dev" href="https://okutan.org/">Okutan Apps</a>
+      <div class="ps-sub"><span data-lang-block="tr">Android · APK · Reklam yok</span><span data-lang-block="en">Android · APK · No ads</span></div>
+    </div>
+  </div>
+
+  <div class="ps-stats">
+    <div class="ps-st" data-dl-stat hidden><b data-dl-n></b><span data-lang-block="tr">İndirme</span><span data-lang-block="en">Downloads</span></div>
+    <div class="ps-st"><b>42 MB</b><span data-lang-block="tr">Boyut</span><span data-lang-block="en">Size</span></div>
+    <div class="ps-st"><b>3.20.0</b><span data-lang-block="tr">Sürüm</span><span data-lang-block="en">Version</span></div>
+    <div class="ps-st"><b>7.0+</b><span>Android</span></div>
+  </div>
+
+  <a class="ps-btn" href="indir.php?f=kelimeler.apk" download="kelimeler.apk">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+    <span data-lang-block="tr">Yükle</span><span data-lang-block="en">Install</span>
+  </a>
+  <p class="ps-ok">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-lang-block="tr">Ücretsiz</span><span data-lang-block="en">Free</span></span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-lang-block="tr">Reklamsız</span><span data-lang-block="en">No ads</span></span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-lang-block="tr">Bizim imzamızla</span><span data-lang-block="en">Signed by us</span></span>
+  </p>
+
+  <div class="ps-shots" aria-label="Ekran görüntüleri">
+    <button type="button"><img src="img/ekran/1-tahta.webp" width="645" height="1310" alt="Oyun tahtası: iki oyuncu, puanlar ve harf ıstakası"></button>
+    <button type="button"><img src="img/ekran/2-ana-sayfa.webp" width="645" height="1310" alt="Ana sayfa: Bota Karşı, Günün Bulmacası, Haftalık Lig, Kelime Avı, Şehir Savaşları" loading="lazy"></button>
+    <button type="button"><img src="img/ekran/3-kelime-avi.webp" width="645" height="1310" alt="Kelime Avı: harf çemberinden kelime bul" loading="lazy"></button>
+    <button type="button"><img src="img/ekran/4-gunun-bulmacasi.webp" width="645" height="1310" alt="Günün Bulmacası: 7 harften 3 dakikada kelime üret" loading="lazy"></button>
+    <button type="button"><img src="img/ekran/5-modlar.webp" width="645" height="1310" alt="Topluluk, takımlar, arkadaşlar ve market" loading="lazy"></button>
+  </div>
+
+  <h2 class="ps-h"><span data-lang-block="tr">Bu uygulama hakkında</span><span data-lang-block="en">About this app</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></h2>
+  <p data-lang-block="tr">Türkçeye özel online kelime oyunu. Harflerini tahtaya diz, kelime kur, rakibini puanla geç.
+    <strong>Rakip Bul</strong> ile anında eşleş ya da bota karşı tek başına oyna; <strong>Günün Bulmacası</strong>'nı çöz,
+    <strong>Kelime Avı</strong>'nda seviye atla, <strong>Şehir Savaşları</strong>'nda ilin için yarış. 60.000+ kelimelik sözlük,
+    haftalık lig, arkadaşlar, takımlar ve topluluk akışı.</p>
+  <p data-lang-block="en">An online word game made for Turkish. Place your letters on the board, build words and outscore your opponent.
+    Get matched instantly with <strong>Find Opponent</strong> or play solo against a bot; solve the <strong>Daily Puzzle</strong>,
+    level up in <strong>Word Hunt</strong> and compete for your province in <strong>City Battles</strong>. 60,000+ word dictionary,
+    weekly league, friends, teams and a community feed.</p>
+  <div class="ps-chips">
+    <span data-lang-block="tr">Kelime</span><span data-lang-block="en">Word</span>
+    <span data-lang-block="tr">Bulmaca</span><span data-lang-block="en">Puzzle</span>
+    <span data-lang-block="tr">Çok oyunculu</span><span data-lang-block="en">Multiplayer</span>
+    <span data-lang-block="tr">Türkçe</span><span data-lang-block="en">Turkish</span>
+  </div>
+  <div class="ps-upd"><b data-lang-block="tr">Güncellenme tarihi</b><b data-lang-block="en">Updated on</b><span data-lang-block="tr">16 Kas 2026</span><span data-lang-block="en">Nov 16, 2026</span></div>
+</section>
+
+<div class="ps-lb" hidden role="dialog" aria-modal="true" aria-label="Ekran görüntüsü">
+  <button type="button" class="x" aria-label="Kapat">×</button>
+  <button type="button" class="ge" aria-label="Önceki">‹</button>
+  <img alt="">
+  <button type="button" class="il" aria-label="Sonraki">›</button>
+</div>
+
+
 <!-- ══════════════════════ TÜRKÇE ══════════════════════ -->
 <div data-lang-block="tr">
-
-<h1>Android İndir</h1>
-<p class="last-updated">Kelimeler — Türkçe kelime oyunu · Sürüm 3.20.0 · Son güncellenme: 16 Kasım 2026</p>
 
 <div class="box">
   <p>
@@ -73,19 +179,23 @@
     bizim tarafımızdan imzalanmıştır, mağaza sürümüyle aynı oyundur ve aynı sunuculara bağlanır:
     hesabınız, puanlarınız, arkadaşlarınız olduğu gibi gelir.
   </p>
-  <a class="dl-btn" href="indir.php?f=kelimeler.apk" download="kelimeler.apk">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
-    Kelimeler'i İndir (APK)
-  </a>
-  <p class="dl-count dl-trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Ücretsiz · Reklamsız · İmzalı</p>
-  <p class="dl-count" data-dl-count hidden></p>
-  <p class="dl-meta">Sürüm 3.20.0 · 42 MB · Android 7.0 ve üzeri<br>SHA-256: <code>b787127b8a211728d88df6c8b91297f2c2b9fb0a780d2a6d1af8bcf53ac318b6</code></p>
-  <p class="dl-meta">"Uygulama yüklenmedi" diyen çok eski (32-bit) telefonlar için: <a href="indir.php?f=kelimeler-32bit.apk" download="kelimeler-32bit.apk">kelimeler-32bit.apk</a> (40 MB) · SHA-256: <code>f107c9227261db4e382c2566909d4b7adc13b1901a90adffa5d924b76ee361dd</code></p>
 </div>
+
+<h2>Uygulama bilgileri</h2>
+<dl class="ps-info">
+  <div><dt>Sürüm</dt><dd>3.20.0</dd></div>
+  <div><dt>Güncellenme</dt><dd>16 Kasım 2026</dd></div>
+  <div><dt>Boyut</dt><dd>42 MB</dd></div>
+  <div><dt>Gerekli Android</dt><dd>7.0 ve üzeri</dd></div>
+  <div><dt>Sunan</dt><dd>Okutan Apps</dd></div>
+  <div><dt>SHA-256</dt><dd><code>b787127b8a211728d88df6c8b91297f2c2b9fb0a780d2a6d1af8bcf53ac318b6</code></dd></div>
+  <div><dt>Eski (32-bit) telefon</dt><dd><a href="indir.php?f=kelimeler-32bit.apk" download="kelimeler-32bit.apk">kelimeler-32bit.apk</a> (40 MB)<br><code>f107c9227261db4e382c2566909d4b7adc13b1901a90adffa5d924b76ee361dd</code></dd></div>
+</dl>
+<p style="font-size:13.5px;margin-top:10px">32-bit dosya yalnızca "Uygulama yüklenmedi" diyen çok eski telefonlar içindir.</p>
 
 <h2>Kurulum</h2>
 <ol class="steps">
-  <li>Yukarıdaki düğmeye dokunun, <strong>kelimeler.apk</strong> dosyası insin.</li>
+  <li><strong>Yükle</strong> düğmesine dokunun, <strong>kelimeler.apk</strong> dosyası insin.</li>
   <li>İndirilen dosyaya dokunun. Telefon "Bu kaynaktan uygulama yüklenmesine izin verilmiyor" derse
       <strong>Ayarlar → İzin ver</strong> deyip geri dönün ve tekrar dokunun.</li>
   <li>Google Play Protect "Yükleyici tanınmıyor" uyarısı verebilir; bu, uygulamanın mağaza dışından geldiği
@@ -136,28 +246,29 @@
 <!-- ══════════════════════ ENGLISH ══════════════════════ -->
 <div data-lang-block="en">
 
-<h1>Android Download</h1>
-<p class="last-updated">Kelimeler — Turkish word game · Version 3.20.0 · Last updated: November 16, 2026</p>
-
 <div class="box">
   <p>
     Kelimeler is <strong>temporarily unlisted</strong> on Google Play while a store review is in progress.
     In the meantime you can install the Android app directly from here. The file is signed by us, it is the
     same game as the store build and connects to the same servers: your account, scores and friends carry over.
   </p>
-  <a class="dl-btn" href="indir.php?f=kelimeler.apk" download="kelimeler.apk">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
-    Download Kelimeler (APK)
-  </a>
-  <p class="dl-count dl-trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Free · No ads · Signed</p>
-  <p class="dl-count" data-dl-count data-en hidden></p>
-  <p class="dl-meta">Version 3.20.0 · 42 MB · Android 7.0+<br>SHA-256: <code>b787127b8a211728d88df6c8b91297f2c2b9fb0a780d2a6d1af8bcf53ac318b6</code></p>
-  <p class="dl-meta">For very old (32-bit) phones that say "App not installed": <a href="indir.php?f=kelimeler-32bit.apk" download="kelimeler-32bit.apk">kelimeler-32bit.apk</a> (40 MB) · SHA-256: <code>f107c9227261db4e382c2566909d4b7adc13b1901a90adffa5d924b76ee361dd</code></p>
 </div>
+
+<h2>App info</h2>
+<dl class="ps-info">
+  <div><dt>Version</dt><dd>3.20.0</dd></div>
+  <div><dt>Updated</dt><dd>November 16, 2026</dd></div>
+  <div><dt>Size</dt><dd>42 MB</dd></div>
+  <div><dt>Requires Android</dt><dd>7.0 and up</dd></div>
+  <div><dt>Offered by</dt><dd>Okutan Apps</dd></div>
+  <div><dt>SHA-256</dt><dd><code>b787127b8a211728d88df6c8b91297f2c2b9fb0a780d2a6d1af8bcf53ac318b6</code></dd></div>
+  <div><dt>Old (32-bit) phones</dt><dd><a href="indir.php?f=kelimeler-32bit.apk" download="kelimeler-32bit.apk">kelimeler-32bit.apk</a> (40 MB)<br><code>f107c9227261db4e382c2566909d4b7adc13b1901a90adffa5d924b76ee361dd</code></dd></div>
+</dl>
+<p style="font-size:13.5px;margin-top:10px">The 32-bit file is only for very old phones that say "App not installed".</p>
 
 <h2>Installation</h2>
 <ol class="steps">
-  <li>Tap the button above to download <strong>kelimeler.apk</strong>.</li>
+  <li>Tap <strong>Install</strong> to download <strong>kelimeler.apk</strong>.</li>
   <li>Open the downloaded file. If your phone says apps from this source are not allowed,
       go to <strong>Settings → Allow</strong>, then come back and tap the file again.</li>
   <li>Google Play Protect may warn that the installer is unknown; that only means the app did not come from the store.
@@ -218,23 +329,55 @@
 </footer>
 
 <script>
-/* İndirme rozeti (kelimeler/indir.php?say=1; sayım sunucuda, kimlik tutulmaz). Google Play'deki gibi 5'ten itibaren gösterilir ve
+/* İndirme sayısı (kelimeler/indir.php?say=1; sayım sunucuda, kimlik tutulmaz). Mağazalardaki gibi 5'ten itibaren gösterilir ve
    aşağı yuvarlanır (5+, 10+, 50+, 100+, 500+, 1.000+ …); kesin sayı ve günlük sayı panelde. */
 (function () {
   var ESIK = 5;
-  var els = document.querySelectorAll('[data-dl-count]');
-  if (!els.length || !window.fetch) return;
-  function yuvarla(n) { var e = Math.pow(10, Math.floor(Math.log10(n))); return n >= 5 * e ? 5 * e : e; }
+  var st = document.querySelector('[data-dl-stat]'), n = document.querySelector('[data-dl-n]');
+  if (!st || !n || !window.fetch) return;
+  function yuvarla(x) { var e = Math.pow(10, Math.floor(Math.log10(x))); return x >= 5 * e ? 5 * e : e; }
   fetch('indir.php?say=1').then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.ok || !(j.toplam >= ESIK)) return;
-    var n = yuvarla(j.toplam);
-    var ic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>';
-    for (var i = 0; i < els.length; i++) {
-      var en = els[i].hasAttribute('data-en');
-      els[i].innerHTML = ic + (en ? n.toLocaleString('en-US') + '+ downloads' : n.toLocaleString('tr-TR') + '+ indirme');
-      els[i].hidden = false;
-    }
+    var v = yuvarla(j.toplam), en = document.documentElement.getAttribute('data-lang') === 'en';
+    n.textContent = v.toLocaleString(en ? 'en-US' : 'tr-TR') + '+';
+    st.hidden = false;
   }).catch(function () {});
+})();
+
+/* Ekran görüntüleri: dokununca büyük gösterim; ok tuşları, Esc, kaydırma. */
+(function () {
+  var lb = document.querySelector('.ps-lb'), im = lb && lb.querySelector('img');
+  var bs = document.querySelectorAll('.ps-shots button');
+  if (!lb || !bs.length) return;
+  var i = 0, son = null;
+  function goster(k) {
+    i = (k + bs.length) % bs.length;
+    var s = bs[i].querySelector('img');
+    im.src = s.currentSrc || s.src; im.alt = s.alt;
+  }
+  function kapat() { lb.hidden = true; document.body.style.overflow = ''; if (son) son.focus(); }
+  for (var k = 0; k < bs.length; k++) (function (k) {
+    bs[k].addEventListener('click', function () {
+      son = bs[k]; goster(k); lb.hidden = false; document.body.style.overflow = 'hidden'; lb.querySelector('.x').focus();
+    });
+  })(k);
+  lb.querySelector('.x').onclick = kapat;
+  lb.querySelector('.ge').onclick = function () { goster(i - 1); };
+  lb.querySelector('.il').onclick = function () { goster(i + 1); };
+  lb.addEventListener('click', function (e) { if (e.target === lb) kapat(); });
+  document.addEventListener('keydown', function (e) {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') kapat();
+    else if (e.key === 'ArrowLeft') goster(i - 1);
+    else if (e.key === 'ArrowRight') goster(i + 1);
+  });
+  var x0 = null;
+  lb.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var d = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(d) > 40) goster(i + (d < 0 ? 1 : -1));
+  });
 })();
 </script>
 </body>
