@@ -252,31 +252,10 @@ body{background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transpare
 .stat.in .s-fg{animation:starFill 1.1s cubic-bezier(.3,.7,.3,1) both}
 @keyframes starFill{from{width:0}}
 @media (prefers-reduced-motion:reduce){.stat.in .s-fg{animation:none}}
-/* LaunchShots görseli */
-.lsv{margin-top:24px;max-width:560px;background:rgba(0,0,0,.14);border-radius:16px;padding:14px;container-type:inline-size}
-.lsv-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.lang{font:600 11px var(--mono);letter-spacing:.08em;background:#fff;color:var(--accent);padding:3px 8px;border-radius:6px;min-width:34px;text-align:center}
-.lsv-hint{font:500 11px var(--mono);color:rgba(255,255,255,.8);letter-spacing:.04em}
-.lsv-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.sp{border-radius:12px;padding:9cqw 4cqw 0;display:flex;flex-direction:column;align-items:center;overflow:hidden;aspect-ratio:9/15.5;transition:transform .3s}
-.sp0{background:#121212;color:#fff}.sp1{background:#fff;color:#121212}.sp2{background:#ffe4d6;color:#7c2d12}
-.proj:hover .sp1{transform:translateY(-6px)}
-.cap{font-weight:800;font-size:5.2cqw;letter-spacing:-.02em;line-height:1.05;text-align:center;min-height:2.2em;transition:opacity .25s,transform .25s}
-.cap.out{opacity:0;transform:translateY(6px)}
-.ph{margin-top:5cqw;width:82%;flex:1;border-radius:4.5cqw 4.5cqw 0 0;border:1.6cqw solid #2a2a2a;border-bottom:0;background:#f6f6f4;position:relative;overflow:hidden}
-.sp0 .ph{border-color:#3a3a3a;background:#1f1f1f}
-.ph-notch{position:absolute;top:1.2cqw;left:50%;transform:translateX(-50%);width:30%;height:2.4cqw;border-radius:9px;background:#2a2a2a}
-.ph-ui{padding:6.5cqw 2.6cqw 0;display:flex;flex-direction:column;gap:1.8cqw}
-.ph-ui i,.ph-ui b{display:block}
-.ux-bar{height:2.2cqw;border-radius:4px;background:var(--accent)}
-.w60{width:60%}.w50{width:50%}.w40{width:40%}
-.ux-row{height:5cqw;border-radius:5px;background:rgba(0,0,0,.08)}
-.sp0 .ux-row{background:rgba(255,255,255,.1)}
-.ux-chart{display:flex;align-items:flex-end;gap:1.2cqw;height:16cqw}
-.ux-chart b{flex:1;height:var(--h);border-radius:3px 3px 0 0;background:linear-gradient(var(--accent),#ffa66e)}
-.ux-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw}
-.ux-grid b{aspect-ratio:1;border-radius:5px;background:#ffd2bd}
-.ux-grid b:nth-child(3n){background:var(--accent)}
+/* LaunchShots görseli: düzenleyiciden kayıt, tarayıcı çerçevesinde */
+.pyl-win.ls-win{margin:24px 0 0;transform:rotate(-1deg)}
+.proj:hover .ls-win{transform:rotate(0) scale(1.01)}
+.ls-win video,.ls-win img{aspect-ratio:1120/524}
 /* Sebze takvimi */
 .cal{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px;background:color-mix(in srgb,#16a34a 5%,var(--block))}
 .cal-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
@@ -306,7 +285,7 @@ body{background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transpare
 /* Kopyalandı bildirimi */
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){.cap{transition:none}.bk{transition:none}}
+@media (prefers-reduced-motion:reduce){.bk{transition:none}}
 .board{container-type:inline-size;perspective:600px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px;border-radius:16px;background:#1f1d1b;border:1px solid #33302c;box-shadow:0 24px 50px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05);transform:rotate(2deg);transition:transform .35s}
 .proj.ios:hover .board{transform:rotate(0)}
 .bc,.bt{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;position:relative}
@@ -542,7 +521,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
       <div class="label" lang="en">launchshots.app</div>
       <h3>LaunchShots</h3>
       <p data-i18n="projects.ls.desc">App Store ve Google Play için tarayıcıda çalışan, ücretsiz ekran görüntüsü tasarım aracı. Üyelik yok, filigran yok.</p>
-      <div class="lsv" aria-hidden="true"><div class="lsv-top"><span class="lang" id="lsLang">EN</span><span class="lsv-hint">25 dil · 11 cihaz</span></div><div class="lsv-row"><div class="sp sp0"><div class="cap" data-cap="0">Ship faster</div><div class="ph"><div class="ph-notch"></div><div class="ph-ui list"><i class="ux-bar w60"></i><i class="ux-row"></i><i class="ux-row"></i><i class="ux-row"></i><i class="ux-row"></i></div></div></div><div class="sp sp1"><div class="cap" data-cap="1">Look pro</div><div class="ph"><div class="ph-notch"></div><div class="ph-ui chart"><i class="ux-bar w40"></i><div class="ux-chart"><b style="--h:40%"></b><b style="--h:70%"></b><b style="--h:55%"></b><b style="--h:90%"></b><b style="--h:65%"></b></div><i class="ux-row"></i></div></div></div><div class="sp sp2"><div class="cap" data-cap="2">No sign-up</div><div class="ph"><div class="ph-notch"></div><div class="ph-ui grid"><i class="ux-bar w50"></i><div class="ux-grid"><b></b><b></b><b></b><b></b><b></b><b></b></div></div></div></div></div></div>
+      <div class="pyl-win ls-win" aria-hidden="true"><div class="pyl-bar"><i></i><i></i><i></i><span>launchshots.app/create</span></div><video autoplay muted loop playsinline preload="metadata" poster="assets/shots/launchshots.webp" width="1120" height="524"><source src="assets/shots/launchshots.webm" type="video/webm"><source src="assets/shots/launchshots.mp4" type="video/mp4"></video></div>
       <div class="feats">
         <div><b>11</b><span data-i18n="ls.f1">Cihaz çerçevesi</span></div>
         <div><b>25</b><span data-i18n="ls.f2">Dil desteği</span></div>
@@ -884,15 +863,6 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
     document.querySelectorAll('.cal-strip span').forEach(function(s){var m=+s.dataset.m;s.classList.toggle('now',m===curM);s.classList.toggle('past',m<curM)});
   };
   renderCal(lang);
-
-  // LaunchShots: başlıklar 25 dilden bazılarında döner
-  var CAPS=[['EN','Ship faster','Look pro','No sign-up'],['TR','Hızlı yayınla','Profesyonel görün','Üyelik yok'],['DE','Schneller starten','Profi-Look','Ohne Konto'],['ES','Lanza rápido','Look profesional','Sin registro'],['FR','Publiez vite','Style pro','Sans compte'],['PT','Lance rápido','Visual pro','Sem cadastro'],['JA','すぐ公開','プロの見た目','登録不要'],['IT','Pubblica prima','Look da pro','Senza account']];
-  var capEls=document.querySelectorAll('.cap'),langEl=document.getElementById('lsLang'),ci=0;
-  if(capEls.length&&!reduce){setInterval(function(){
-    if(document.hidden)return;
-    ci=(ci+1)%CAPS.length;capEls.forEach(function(c){c.classList.add('out')});
-    setTimeout(function(){var row=CAPS[ci];langEl.textContent=row[0];capEls.forEach(function(c,i){c.textContent=row[i+1];c.classList.remove('out')})},260);
-  },2400)}
 
   // E-postayı kopyala
   var toast=document.getElementById('toast'),tt;
