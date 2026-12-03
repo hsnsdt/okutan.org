@@ -364,7 +364,13 @@ body{background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transpare
 .proj{display:flex;flex-direction:column;transition:transform .2s,border-color .2s;min-height:240px}
 .proj:hover{transform:translateY(-3px);border-color:var(--muted)}
 .proj .arrow{position:absolute;top:22px;right:22px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:all .2s}
-.proj:hover .arrow{background:var(--ink);color:var(--block);border-color:var(--ink);transform:rotate(-45deg)}
+/* sağ üstteki "tıkla" eli: beyaz yuvarlakta, ara ara dokunur gibi sallanır */
+.proj .arrow{font-size:0;color:transparent;background:#fff;border-color:rgba(0,0,0,.08)!important;box-shadow:0 6px 16px -8px rgba(0,0,0,.45)}
+.proj .arrow::before{content:"";width:26px;height:26px;background:url(assets/shots/tap.png) center/contain no-repeat;transform-origin:30% 30%;animation:tapEl 2.8s ease-in-out infinite;animation-delay:var(--td,0s)}
+.proj:hover .arrow,.proj.ios:hover .arrow,.proj.allg:hover .arrow,.proj.b-accent:hover .arrow{background:#fff;transform:scale(1.12)}
+.proj:hover .arrow::before{animation-duration:.9s;animation-delay:0s}
+@keyframes tapEl{0%,55%,100%{transform:none}62%{transform:rotate(-16deg) translate(-1px,-2px)}70%{transform:rotate(12deg)}78%{transform:rotate(-9deg) scale(.9)}86%{transform:rotate(5deg)}93%{transform:none scale(.94)}}
+@media (prefers-reduced-motion:reduce){.proj .arrow::before{animation:none}}
 .proj h3{font-size:28px;font-weight:800;letter-spacing:-.03em;margin:14px 0 8px;line-height:1.05}
 .proj p{color:var(--muted);font-size:15px;max-width:480px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:22px}
@@ -513,7 +519,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
   </div>
   <div class="grid">
     <a class="b proj s12 pyl" href="https://planyourlayout.com/" target="_blank" rel="noopener">
-      <span class="arrow">→</span>
+      <span class="arrow" style="--td:0.00s">→</span>
       <div class="pyl-in">
       <div class="pyl-txt">
       <div class="label" lang="en">planyourlayout.com</div>
@@ -532,7 +538,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
     </a>
 
     <a class="b b-accent proj s7 r2" href="https://launchshots.app/" target="_blank" rel="noopener">
-      <span class="arrow">→</span>
+      <span class="arrow" style="--td:0.45s">→</span>
       <div class="label" lang="en">launchshots.app</div>
       <h3>LaunchShots</h3>
       <p data-i18n="projects.ls.desc">App Store ve Google Play için tarayıcıda çalışan, ücretsiz ekran görüntüsü tasarım aracı. Üyelik yok, filigran yok.</p>
@@ -547,7 +553,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
     </a>
 
     <a class="b proj s5" href="https://www.sebze.net/" target="_blank" rel="noopener">
-      <span class="arrow">→</span>
+      <span class="arrow" style="--td:0.90s">→</span>
       <div class="label" lang="en">sebze.net</div>
       <h3 data-i18n="p.sebze.t">Sebze.net</h3>
       <p data-i18n="p.sebze">Hobi bahçeciliği ve sebze yetiştirme topluluğu. XenForo üzerine özel geliştirmeler ve kendi yazdığım görsel oylama eklentisi.</p>
@@ -556,7 +562,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
     </a>
 
     <a class="b proj s5" href="https://www.kitaplar.org/" target="_blank" rel="noopener">
-      <span class="arrow">→</span>
+      <span class="arrow" style="--td:1.35s">→</span>
       <div class="label" lang="en">kitaplar.org</div>
       <h3 class="with-logo"><img src="assets/shots/kitaplar-logo.png" width="82" height="76" alt="" loading="lazy">Kitaplar.org</h3>
       <p data-i18n="p.kitap">Kitap keşfi, öneriler ve okur topluluğu bir arada. Arama, kategoriler ve içerik yönetimi.</p>
@@ -565,7 +571,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
     </a>
 
     <div class="b b-dark proj s12 ios">
-      <a class="arrow" href="https://okutan.org/kelimeler/index.html" target="_blank" rel="noopener" aria-label="Kelimeler web sitesi">→</a>
+      <a class="arrow" style="--td:1.80s" href="https://okutan.org/kelimeler/index.html" target="_blank" rel="noopener" aria-label="Kelimeler web sitesi">→</a>
       <div class="kel">
       <div class="kel-txt">
       <div class="label" lang="en">iPhone · Android</div>
@@ -583,7 +589,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
     </div>
 
     <a class="b proj s12 allg" href="/oyunlar/">
-      <span class="arrow">→</span>
+      <span class="arrow" style="--td:2.25s">→</span>
       <div class="ag-txt">
       <div class="label" data-i18n="ag.l">Ücretsiz · İndirmeden · Üyeliksiz</div>
       <h3 data-i18n="ag.t">Tarayıcı oyunları</h3>
