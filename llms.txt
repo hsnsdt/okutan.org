@@ -6,6 +6,7 @@ Contact: sedat@okutan.org — open to freelance work and collaboration, usually 
 
 ## Live projects
 
+- [Plan Your Layout](https://planyourlayout.com/): Free floor plan editor that runs in the browser. Draw walls at exact lengths, about 600 real-size furniture and fixture symbols, one-click 3D walk-through, kitchen builder, elevations and sections, scaled PDF and DXF export, 10 languages. No sign-up, no watermark; plans stay in the browser.
 - [LaunchShots](https://launchshots.app/): Free, browser-based screenshot designer for the App Store and Google Play. 11 device frames, 25 languages, zoom callouts and annotations, store-ready ZIP export. No sign-up, no watermark. Built with JavaScript and Canvas.
 - [Kelimeler: Online Kelime Oyunu](https://okutan.org/kelimeler/): Social, competitive online word game made for Turkish, on iPhone and Android: 60,000+ words, city battles across 81 provinces, daily puzzle and quick-play modes. The new version of his Android word game that reached a 4.8 rating on Google Play.
   - [App Store](https://apps.apple.com/us/app/kelimeler-online-kelime-oyunu/id6775899635)
