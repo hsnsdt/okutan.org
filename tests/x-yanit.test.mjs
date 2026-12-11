@@ -126,3 +126,40 @@ test('sistem istemi yer tutucu yazmamayı söyler', () => {
   assert.match(p.system, /placeholder/i);
   assert.match(p.system, /Great post/);
 });
+
+test('ayarCoz varsayılanları doldurur', () => {
+  const a = X.ayarCoz({});
+  assert.equal(a.saglayici, 'claude');
+  assert.equal(a.model, 'claude-opus-5-5');
+  assert.equal(a.anahtar, '');
+  assert.equal(a.dil, 'auto');
+  assert.equal(a.profil, X.VARSAYILAN_PROFIL);
+  assert.deepEqual(a.ornekler, []);
+  const o = X.ayarCoz({ saglayici: 'openai', anahtar_openai: 'k', model_openai: '', dil: 'tr', profil: 'P', ornekler: ['x'] });
+  assert.equal(o.model, 'gpt-5-mini');
+  assert.equal(o.anahtar, 'k');
+  assert.equal(o.dil, 'tr');
+  assert.equal(o.profil, 'P');
+  assert.equal(X.ayarCoz({ model_claude: ' claude-haiku-5-5 ' }).model, 'claude-haiku-5-5');
+});
+
+test('istekHazirla claude başlıkları ve adresi', () => {
+  const ayar = X.ayarCoz({ anahtar_claude: 'KEY' });
+  const r = X.istekHazirla(ayar, { gonderi: { metin: 'hi', yazar: '@a', gorselSayisi: 0 }, gorseller: [], dil: 'auto' });
+  assert.equal(r.url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(r.headers['x-api-key'], 'KEY');
+  assert.equal(r.headers['anthropic-version'], '2026-10-21');
+  assert.equal(r.headers['anthropic-dangerous-direct-browser-access'], 'true');
+  assert.equal(r.headers['content-type'], 'application/json');
+  assert.equal(JSON.parse(r.body).model, 'claude-opus-5-5');
+  assert.equal(r.metin, X.claudeMetni);
+});
+
+test('istekHazirla openai ve isteğin dili ayardan önce gelir', () => {
+  const ayar = X.ayarCoz({ saglayici: 'openai', anahtar_openai: 'OK', dil: 'tr' });
+  const r = X.istekHazirla(ayar, { gonderi: { metin: 'hi', yazar: '@a', gorselSayisi: 0 }, gorseller: [], dil: 'en' });
+  assert.equal(r.url, 'https://api.openai.com/v1/chat/completions');
+  assert.equal(r.headers.authorization, 'Bearer OK');
+  assert.match(JSON.parse(r.body).messages[1].content.at(-1).text, /English/);
+  assert.equal(r.metin, X.openaiMetni);
+});

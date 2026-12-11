@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>X Yanıt Yardımcısı · Ayarlar</title>
+<style>
+:root{--bg:#f6f6f4;--kart:#fff;--yazi:#111;--soluk:#666;--cizgi:#e2e2de;--vurgu:#ff5a1f}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0f10;--kart:#18181a;--yazi:#eee;--soluk:#9a9a9a;--cizgi:#2a2a2d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--yazi);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:32px auto;padding:0 16px}
+h1{font-size:24px;margin:0 0 4px}
+.alt{color:var(--soluk);margin:0 0 24px}
+section{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 12px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=password],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--cizgi);border-radius:9px;background:var(--bg);color:var(--yazi);font:inherit}
+textarea{min-height:260px;font:13px/1.5 ui-monospace,Consolas,monospace}
+.satir{display:flex;gap:8px;align-items:center}
+.satir input{flex:1}
+.not{color:var(--soluk);font-size:13px;margin-top:6px}
+button{font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);cursor:pointer}
+button.ana{background:var(--vurgu);border-color:var(--vurgu);color:#fff}
+.dugmeler{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+#durum{font-weight:600}
+#deneme{white-space:pre-wrap;font-size:13px;margin-top:10px;color:var(--soluk)}
+.gizli{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>X Yanıt Yardımcısı</h1>
+  <p class="alt">x.com'daki gönderilerin altındaki ✨ düğmesi senin üslubunla taslak yazar. Göndermeyi her zaman sen yaparsın.</p>
+
+  <section>
+    <h2>Yapay zekâ</h2>
+    <label for="saglayici">Sağlayıcı</label>
+    <select id="saglayici">
+      <option value="claude">Claude (Anthropic)</option>
+      <option value="openai">OpenAI</option>
+    </select>
+
+    <div data-s="claude">
+      <label for="anahtar_claude">Anthropic API anahtarı</label>
+      <div class="satir"><input id="anahtar_claude" type="password" autocomplete="off" spellcheck="false"><button type="button" data-goster="anahtar_claude">Göster</button></div>
+      <label for="model_claude">Model</label>
+      <input id="model_claude" type="text" placeholder="claude-opus-5-5" spellcheck="false">
+      <p class="not">Boş bırakırsan claude-opus-5-5. Daha ucuz için claude-sonnet-5-5 ya da claude-haiku-5-5 yazabilirsin.</p>
+    </div>
+    <div data-s="openai">
+      <label for="anahtar_openai">OpenAI API anahtarı</label>
+      <div class="satir"><input id="anahtar_openai" type="password" autocomplete="off" spellcheck="false"><button type="button" data-goster="anahtar_openai">Göster</button></div>
+      <label for="model_openai">Model</label>
+      <input id="model_openai" type="text" placeholder="gpt-5-mini" spellcheck="false">
+    </div>
+    <p class="not">Anahtar yalnızca bu tarayıcıda saklanır ve yalnızca seçtiğin sağlayıcıya gönderilir.</p>
+  </section>
+
+  <section>
+    <h2>Yanıt dili</h2>
+    <select id="dil">
+      <option value="auto">Oto (gönderinin dili)</option>
+      <option value="en">English</option>
+      <option value="tr">Türkçe</option>
+    </select>
+    <p class="not">Açılır pencerede her seferinde değiştirebilirsin; son seçimin hatırlanır.</p>
+  </section>
+
+  <section>
+    <h2>Beni tanı</h2>
+    <textarea id="profil" spellcheck="false"></textarea>
+    <p class="not">Köşeli parantezli yerleri doldur ya da sil; yapay zekâ bunları asla yanıta yazmaz ve sayı uydurmaz.</p>
+    <div class="dugmeler"><button type="button" id="profilSifirla">Varsayılana dön</button></div>
+  </section>
+
+  <section>
+    <h2>Üslup örnekleri</h2>
+    <p>Kaydedilen yanıt: <b id="ornekSayi">0</b> <span class="not">(gönderdiğin son hâli; son 8'i her istekte örnek olarak gider)</span></p>
+    <div class="dugmeler"><button type="button" id="ornekSil">Örnekleri sil</button></div>
+  </section>
+
+  <div class="dugmeler">
+    <button type="button" class="ana" id="kaydet">Kaydet</button>
+    <button type="button" id="dene">Bağlantıyı dene</button>
+    <span id="durum"></span>
+  </div>
+  <div id="deneme"></div>
+</main>
+<script src="motor.js"></script>
+<script src="ayarlar.js"></script>
+</body>
+</html>

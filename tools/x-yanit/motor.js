@@ -158,5 +158,45 @@
     return 'Hata: ' + durum;
   }
 
-  return { VARSAYILAN_PROFIL, SEMA, istemKur, claudeGovde, openaiGovde, claudeMetni, openaiMetni, yanitAyikla, uzunluk, ornekEkle, hataMesaji };
+  const VARSAYILAN_MODEL = { claude: 'claude-opus-5-5', openai: 'gpt-5-mini' };
+
+  function ayarCoz(depo) {
+    const d = depo || {};
+    const saglayici = d.saglayici === 'openai' ? 'openai' : 'claude';
+    const model = String(d['model_' + saglayici] || '').trim() || VARSAYILAN_MODEL[saglayici];
+    return {
+      saglayici,
+      model,
+      anahtar: String(d['anahtar_' + saglayici] || '').trim(),
+      dil: ['auto', 'en', 'tr'].includes(d.dil) ? d.dil : 'auto',
+      profil: String(d.profil || '').trim() ? d.profil : VARSAYILAN_PROFIL,
+      ornekler: Array.isArray(d.ornekler) ? d.ornekler : []
+    };
+  }
+
+  function istekHazirla(ayar, istek) {
+    const istem = istemKur({ gonderi: istek.gonderi, profil: ayar.profil, ornekler: ayar.ornekler, dil: istek.dil || ayar.dil, yonlendirme: istek.yonlendirme });
+    const args = { model: ayar.model, istem, gorseller: istek.gorseller };
+    if (ayar.saglayici === 'openai') {
+      return {
+        url: 'https://api.openai.com/v1/chat/completions',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + ayar.anahtar },
+        body: JSON.stringify(openaiGovde(args)),
+        metin: openaiMetni
+      };
+    }
+    return {
+      url: 'https://api.anthropic.com/v1/messages',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': ayar.anahtar,
+        'anthropic-version': '2026-10-21',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify(claudeGovde(args)),
+      metin: claudeMetni
+    };
+  }
+
+  return { VARSAYILAN_PROFIL, VARSAYILAN_MODEL, SEMA, istemKur, claudeGovde, openaiGovde, claudeMetni, openaiMetni, yanitAyikla, uzunluk, ornekEkle, hataMesaji, ayarCoz, istekHazirla };
 });
