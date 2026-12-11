@@ -71,6 +71,16 @@
     },
     {
       "@type": "WebApplication",
+      "name": "ProofEarn",
+      "url": "https://proofearn.com/",
+      "description": "Directory and marketplace of real businesses with revenue verified straight from the payment provider.",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@id": "https://okutan.org/#person" }
+    },
+    {
+      "@type": "WebApplication",
       "name": "Plan Your Layout",
       "url": "https://planyourlayout.com/",
       "applicationCategory": "DesignApplication",
@@ -376,6 +386,21 @@ body{background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transpare
 .pyl-bar span{margin-left:10px;font:500 11.5px var(--mono);color:#6b6d68;background:#f7f7f5;border-radius:6px;padding:3px 10px;flex:1;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pyl-win video,.pyl-win img{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#fafaf8}
 @media (max-width:900px){.pyl-in{grid-template-columns:1fr;gap:24px}.pyl-win{margin-right:0;transform:none}}
+/* ProofEarn: koyu kart, video solda, metin sağda */
+.proj.pe{min-height:0;overflow:hidden}
+.proj.pe::after{content:"";position:absolute;width:520px;height:520px;right:-160px;top:-220px;background:radial-gradient(closest-side,rgba(255,90,31,.22),transparent);pointer-events:none}
+.pe .pyl-in{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);position:relative;z-index:1}
+.pe .pyl-txt{padding-right:48px}
+.pe .pyl-txt h3 img{border-radius:12px;background:#fff;padding:5px}
+.pe p{color:var(--dark-muted)}
+.pe .label{color:var(--dark-muted)}
+.pe .pyl-win{margin-right:0;transform:rotate(-1deg);border-color:var(--dark-line);box-shadow:0 30px 60px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.04)}
+.proj.pe:hover .pyl-win{transform:rotate(0) scale(1.01)}
+.pe .feats div{background:rgba(255,255,255,.06)}.pe .feats span{color:var(--dark-muted)}.pe .feats b{color:var(--accent)}
+.pe .tags span{border-color:var(--dark-line)}
+.pe-badge{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;margin-top:16px;font:600 12px var(--mono);letter-spacing:.02em;padding:6px 11px;border-radius:999px;background:rgba(22,163,74,.14);color:#4ade80;border:1px solid rgba(74,222,128,.25)}
+.pe-badge svg{width:14px;height:14px;flex:none}
+@media (max-width:900px){.pe .pyl-in{grid-template-columns:1fr}.pe .pyl-win{order:-1;transform:none}.pe .pyl-txt{padding-right:0}.pe .pyl-txt .label{padding-right:56px}}
 .proj.b-accent p{color:rgba(255,255,255,.88)}
 .proj.b-accent .arrow{border-color:rgba(255,255,255,.4)}
 .proj.b-accent:hover .arrow{background:#fff;color:var(--accent);border-color:#fff}
@@ -485,7 +510,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
       </a>
     </div>
 
-    <div class="b stat s3"><div class="label" data-i18n="k1.l">Canlı</div><div><div class="n">8</div><div class="d" data-i18n="k1.d">Yayında olan proje</div></div></div>
+    <div class="b stat s3"><div class="label" data-i18n="k1.l">Canlı</div><div><div class="n">9</div><div class="d" data-i18n="k1.d">Yayında olan proje</div></div></div>
     <div class="b stat s3"><div class="label" lang="en">Android</div><div><div class="n">8</div><div class="d" data-i18n="k2.d">Yayınlanmış oyun ve uygulama</div></div></div>
     <div class="b stat s3"><div class="label" data-i18n="k3.l">En iyi puan</div><div><div class="nrow"><div class="n">4.8</div><div class="stars" role="img" aria-label="5 üzerinden 4.8 puan"><span class="s-bg"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.95 6.1 6.55.95-4.75 4.6 1.12 6.55L12 17.6l-5.87 3.1 1.12-6.55L2.5 9.55l6.55-.95z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.95 6.1 6.55.95-4.75 4.6 1.12 6.55L12 17.6l-5.87 3.1 1.12-6.55L2.5 9.55l6.55-.95z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.95 6.1 6.55.95-4.75 4.6 1.12 6.55L12 17.6l-5.87 3.1 1.12-6.55L2.5 9.55l6.55-.95z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.95 6.1 6.55.95-4.75 4.6 1.12 6.55L12 17.6l-5.87 3.1 1.12-6.55L2.5 9.55l6.55-.95z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.95 6.1 6.55.95-4.75 4.6 1.12 6.55L12 17.6l-5.87 3.1 1.12-6.55L2.5 9.55l6.55-.95z"/></svg></span><span class="s-fg" style="width:108.0px"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.95 6.1 6.55.95-4.75 4.6 1.12 6.55L12 17.6l-5.87 3.1 1.12-6.55L2.5 9.55l6.55-.95z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.95 6.1 6.55.95-4.75 4.6 1.12 6.55L12 17.6l-5.87 3.1 1.12-6.55L2.5 9.55l6.55-.95z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.95 6.1 6.55.95-4.75 4.6 1.12 6.55L12 17.6l-5.87 3.1 1.12-6.55L2.5 9.55l6.55-.95z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.95 6.1 6.55.95-4.75 4.6 1.12 6.55L12 17.6l-5.87 3.1 1.12-6.55L2.5 9.55l6.55-.95z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.95 6.1 6.55.95-4.75 4.6 1.12 6.55L12 17.6l-5.87 3.1 1.12-6.55L2.5 9.55l6.55-.95z"/></svg></span></div></div><div class="d" data-i18n="k3.d">Kelimeler: Türkçe Bulmaca</div></div></div>
     <div class="b stat s3"><div class="label" lang="en">LaunchShots</div><div><div class="n">25</div><div class="d" data-i18n="k4.d">Desteklenen dil</div></div></div>
@@ -497,8 +522,28 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
     <a class="label" href="/oyunlar/" data-i18n="projects.games" style="color:var(--accent)">Tüm oyunlar →</a>
   </div>
   <div class="grid">
-    <a class="b proj s12 pyl" href="https://planyourlayout.com/" target="_blank" rel="noopener">
+    <a class="b b-dark proj s12 pyl pe" href="https://proofearn.com/" target="_blank" rel="noopener">
       <span class="arrow" style="--td:0.00s">→</span>
+      <div class="pyl-in">
+      <div class="pyl-win" aria-hidden="true"><div class="pyl-bar"><i></i><i></i><i></i><span>proofearn.com</span></div><video autoplay muted loop playsinline preload="metadata" poster="assets/shots/proofearn.webp" width="960" height="540"><source src="assets/shots/proofearn.webm" type="video/webm"><source src="assets/shots/proofearn.mp4" type="video/mp4"></video></div>
+      <div class="pyl-txt">
+      <div class="label" lang="en">proofearn.com</div>
+      <h3 class="with-logo"><img src="assets/shots/proofearn-icon.png" width="96" height="96" alt="" loading="lazy" style="width:44px">ProofEarn</h3>
+      <p data-i18n="p.pe">Gerçek işletmeler, gerçek gelirler. Girişimlerin cirosu ekran görüntüsünden değil, doğrudan ödeme sağlayıcısından salt okunur anahtarla çekilir. Hangi işin para kazandırdığını gör, büyümesini izle; satılık işletmeyi Escrow.com güvencesiyle al ya da sat.</p>
+      <span class="pe-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="pe.badge">Ödemeyle doğrulanmış gelir</span></span>
+      <div class="feats">
+        <div><b>API</b><span data-i18n="pe.f1">Gelir sağlayıcıdan gelir</span></div>
+        <div><b>MRR</b><span data-i18n="pe.f2">Büyüme ve sıralama</span></div>
+        <div><b>Escrow</b><span data-i18n="pe.f3">Güvenli satın alma</span></div>
+        <div><b>$0</b><span data-i18n="pe.f4">Gezinme ve ekleme ücretsiz</span></div>
+      </div>
+      <div class="tags"><span>next.js</span><span>marketplace</span><span>verified revenue</span></div>
+      </div>
+      </div>
+    </a>
+
+    <a class="b proj s12 pyl" href="https://planyourlayout.com/" target="_blank" rel="noopener">
+      <span class="arrow" style="--td:0.45s">→</span>
       <div class="pyl-in">
       <div class="pyl-txt">
       <div class="label" lang="en">planyourlayout.com</div>
@@ -743,6 +788,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
     "f.t":"At a glance","f.loc":"Location","f.role":"Role","f.roleV":"Independent developer","f.focus":"Focus","f.focusV":"Web · Community · Tools","f.status":"Status","f.statusV":"Available",
     "c.label":"Contact","c.title":"Let's build something.",
     "ag.l":"Free · No download · No sign-up","ag.t":"Browser games","ag.d":"101 Okey, Okey, Backgammon, Batak, King, Pişti, Bubble Pop, Fire and Water, Gizli Kelime, Sudoku and more on one page: live leaderboards, daily challenges and online tables with friends.",
+    "p.pe":"Real businesses, real revenue. Startup revenue is pulled straight from the payment provider with a read-only key, not from a screenshot. See which businesses make money, follow their growth, and buy or sell one safely through Escrow.com.","pe.badge":"Payment-verified revenue","pe.f1":"Revenue from the provider","pe.f2":"Growth and rankings","pe.f3":"Secure purchase","pe.f4":"Free to browse, free to list",
     "p.pyl":"A free floor plan editor that runs in your browser. Draw walls at exact lengths, place furniture, walk through it in 3D with one click, then export a scaled PDF or DXF. No sign-up, no watermark; your plans stay in your browser.","pyl.f1":"One click, walk inside","pyl.f2":"Real-size symbols","pyl.f3":"Scaled export","pyl.f4":"Free, no sign-up",
     "c.text":"Freelance work, collaboration, or just saying hi. I usually reply within 24 hours."
   };
