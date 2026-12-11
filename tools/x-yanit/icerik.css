@@ -1,0 +1,35 @@
+/* X Yanıt Yardımcısı: tüm sınıflar xy- önekli, X'in kurallarıyla çakışmasın */
+.xy-dugme{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-left:4px;border:0;border-radius:999px;background:transparent;font-size:16px;line-height:1;cursor:pointer;transition:background .15s,transform .15s}
+.xy-dugme:hover{background:rgba(255,90,31,.14);transform:scale(1.08)}
+
+.xy-pencere{position:absolute;z-index:2147483000;box-sizing:border-box;max-height:70vh;overflow:auto;padding:12px;border-radius:16px;background:#fff;color:#0f1419;border:1px solid #e6e9ec;box-shadow:0 14px 40px rgba(0,0,0,.18);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.xy-pencere *{box-sizing:border-box}
+.xy-koyu{background:#16181c;color:#e7e9ea;border-color:#2f3336;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.xy-ust{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.xy-ust b{flex:1;font-size:15px}
+.xy-dil{display:flex;border:1px solid #e6e9ec;border-radius:999px;overflow:hidden}
+.xy-koyu .xy-dil{border-color:#2f3336}
+.xy-dil-b{border:0;background:transparent;color:inherit;font-family:inherit;font-size:12px;font-weight:600;line-height:1;padding:6px 10px;cursor:pointer}
+.xy-dil-b.xy-secili{background:#ff5a1f;color:#fff}
+.xy-kapat{border:0;background:transparent;color:inherit;font-size:20px;line-height:1;width:28px;height:28px;border-radius:999px;cursor:pointer}
+.xy-kapat:hover{background:rgba(127,127,127,.15)}
+.xy-liste{display:flex;flex-direction:column;gap:8px}
+.xy-kart{border:1px solid #e6e9ec;border-radius:12px;padding:10px 12px}
+.xy-koyu .xy-kart{border-color:#2f3336}
+.xy-kart-bas{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.xy-aci{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ff5a1f}
+.xy-sayac{font-size:11px;color:#8b98a5}
+.xy-sayac.xy-uzun{color:#f4212e;font-weight:700}
+.xy-metin{white-space:pre-wrap;word-break:break-word;margin-bottom:8px}
+.xy-kullan,.xy-yeniden{border:0;border-radius:999px;background:#ff5a1f;color:#fff;font-family:inherit;font-size:13px;font-weight:700;line-height:1;padding:8px 14px;cursor:pointer}
+.xy-kullan:hover,.xy-yeniden:hover{filter:brightness(1.08)}
+.xy-yeniden{background:transparent;color:inherit;border:1px solid #cfd9de}
+.xy-koyu .xy-yeniden{border-color:#536471}
+.xy-yeniden:disabled{opacity:.5;cursor:default}
+.xy-alt{display:flex;gap:8px;margin-top:10px}
+.xy-yon{flex:1;min-width:0;border:1px solid #cfd9de;border-radius:999px;padding:7px 12px;background:transparent;color:inherit;font:inherit}
+.xy-koyu .xy-yon{border-color:#536471}
+.xy-yukleniyor{padding:16px 4px;color:#8b98a5}
+.xy-hata{padding:12px 4px;color:#f4212e;font-weight:600}
+.xy-bildirim{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483001;background:#0f1419;color:#fff;padding:10px 16px;border-radius:999px;font:600 14px/1.3 -apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.xy-bildirim.xy-koyu{background:#e7e9ea;color:#0f1419}

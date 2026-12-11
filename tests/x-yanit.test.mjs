@@ -163,3 +163,10 @@ test('istekHazirla openai ve isteğin dili ayardan önce gelir', () => {
   assert.match(JSON.parse(r.body).messages[1].content.at(-1).text, /English/);
   assert.equal(r.metin, X.openaiMetni);
 });
+
+test('gorselKucult X görselini small boyuta çevirir, diğerine dokunmaz', () => {
+  assert.equal(X.gorselKucult('https://pbs.twimg.com/media/AbC?format=jpg&name=900x900'), 'https://pbs.twimg.com/media/AbC?format=jpg&name=small');
+  assert.equal(X.gorselKucult('https://pbs.twimg.com/media/AbC?format=png'), 'https://pbs.twimg.com/media/AbC?format=png&name=small');
+  assert.equal(X.gorselKucult('https://pbs.twimg.com/profile_images/1/a.jpg'), null);
+  assert.equal(X.gorselKucult('blob:https://x.com/123'), null);
+});

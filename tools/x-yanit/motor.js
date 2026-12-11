@@ -198,5 +198,14 @@
     };
   }
 
-  return { VARSAYILAN_PROFIL, VARSAYILAN_MODEL, SEMA, istemKur, claudeGovde, openaiGovde, claudeMetni, openaiMetni, yanitAyikla, uzunluk, ornekEkle, hataMesaji, ayarCoz, istekHazirla };
+  // Gönderi görseli (pbs.twimg.com/media) → küçük boy; profil resmi, video kapağı vb. → null
+  function gorselKucult(src) {
+    let u;
+    try { u = new URL(src); } catch (e) { return null; }
+    if (u.hostname !== 'pbs.twimg.com' || !u.pathname.startsWith('/media/')) return null;
+    u.searchParams.set('name', 'small');
+    return u.toString();
+  }
+
+  return { gorselKucult, VARSAYILAN_PROFIL, VARSAYILAN_MODEL, SEMA, istemKur, claudeGovde, openaiGovde, claudeMetni, openaiMetni, yanitAyikla, uzunluk, ornekEkle, hataMesaji, ayarCoz, istekHazirla };
 });
