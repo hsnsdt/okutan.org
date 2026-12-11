@@ -4,7 +4,6 @@
   'use strict';
   const X = window.XYanit;
   const ACI = { experience: 'Deneyim', addition: 'Ekleme', question: 'Soru' };
-  let uyarildi = false;
   let pencere = null;     // açık taslak penceresi
   let sonTaslak = null;   // {metin, ed}: eklentinin yazdığı son taslak ve yazıldığı düzenleyici
 
@@ -45,10 +44,8 @@
   // ---------- düğme ----------
   function dugmeEkle(art) {
     const grup = art.querySelector('[role="group"]');
-    if (!grup) {
-      if (!uyarildi) { console.warn('[x-yanit] Eylem çubuğu bulunamadı; X sayfa yapısı değişmiş olabilir.'); uyarildi = true; }
-      return;
-    }
+    // Çubuksuz gönderi olağan: yazma penceresindeki önizleme, henüz çizilmemiş çubuk (gelince yeniden denenir).
+    if (!grup) return;
     if (grup.querySelector('.xy-dugme')) return; // X çubuğu yeniden çizerse düğme yeniden eklenir
     const d = document.createElement('button');
     d.type = 'button';
