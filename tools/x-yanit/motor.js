@@ -102,12 +102,14 @@
 
   function claudeMetni(cevap) {
     if (cevap && cevap.stop_reason === 'refusal') throw new Error('reddedildi');
+    if (cevap && cevap.stop_reason === 'max_tokens') throw new Error('kesildi');
     const blok = ((cevap && cevap.content) || []).find(b => b.type === 'text');
     return blok ? blok.text : '';
   }
 
   function openaiMetni(cevap) {
     const c = cevap && cevap.choices && cevap.choices[0];
+    if (c && c.finish_reason === 'length') throw new Error('kesildi');
     return (c && c.message && c.message.content) || '';
   }
 

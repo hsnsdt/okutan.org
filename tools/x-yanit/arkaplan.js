@@ -23,7 +23,8 @@ async function taslakUret(istek) {
     if (!taslaklar.length) return { ok: false, hata: 'Boş yanıt geldi, tekrar dene' };
     return { ok: true, taslaklar };
   } catch (e) {
-    return { ok: false, hata: e.message === 'reddedildi' ? 'Yapay zekâ bu gönderiye yanıt yazmadı' : 'Yanıt okunamadı, tekrar dene' };
+    return { ok: false, hata: e.message === 'reddedildi' ? 'Yapay zekâ bu gönderiye yanıt yazmadı'
+      : e.message === 'kesildi' ? 'Yanıt yarıda kesildi, tekrar dene' : 'Yanıt okunamadı, tekrar dene' };
   }
 }
 

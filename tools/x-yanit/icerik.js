@@ -6,7 +6,7 @@
   const ACI = { experience: 'Deneyim', addition: 'Ekleme', question: 'Soru' };
   let uyarildi = false;
   let pencere = null;     // açık taslak penceresi
-  let sonTaslak = null;   // yanıt kutusuna eklentinin yazdığı son metin
+  let sonTaslak = null;   // {metin, ed}: eklentinin yazdığı son taslak ve yazıldığı düzenleyici
 
   // ---------- gönderiyi okuma ----------
   function gonderiOku(art) {
@@ -44,13 +44,12 @@
 
   // ---------- düğme ----------
   function dugmeEkle(art) {
-    if (art.dataset.xy) return;
     const grup = art.querySelector('[role="group"]');
     if (!grup) {
       if (!uyarildi) { console.warn('[x-yanit] Eylem çubuğu bulunamadı; X sayfa yapısı değişmiş olabilir.'); uyarildi = true; }
       return;
     }
-    art.dataset.xy = '1';
+    if (grup.querySelector('.xy-dugme')) return; // X çubuğu yeniden çizerse düğme yeniden eklenir
     const d = document.createElement('button');
     d.type = 'button';
     d.className = 'xy-dugme';
@@ -195,22 +194,28 @@
     });
   }
 
-  const duzenleyiciBul = () =>
-    document.querySelector('[role="dialog"] [data-testid="tweetTextarea_0"]') ||
-    document.querySelector('[data-testid="tweetTextarea_0"]');
+  const EDITOR = '[data-testid="tweetTextarea_0"]';
 
   async function kullanTaslak(art, metin) {
     pencereKapat();
     const yanitla = art.querySelector('[data-testid="reply"]');
-    if (yanitla) yanitla.click();
-    const ed = await bekle(duzenleyiciBul, 3000);
+    let ed;
+    if (yanitla) {
+      // Yalnızca tıklamadan sonra açılan yanıt penceresindeki kutu; ana sayfanın
+      // üstündeki "Neler oluyor?" kutusuna asla yazma.
+      const onceki = new Set(document.querySelectorAll(EDITOR));
+      yanitla.click();
+      ed = await bekle(() => [...document.querySelectorAll('[role="dialog"] ' + EDITOR)].find(e => !onceki.has(e)), 3000);
+    } else {
+      ed = document.querySelector('[role="dialog"] ' + EDITOR);
+    }
     if (!ed) return panoyaKopyala(metin);
     ed.focus();
     document.execCommand('selectAll', false);
     document.execCommand('insertText', false, metin);
     await new Promise(r => setTimeout(r, 250));
     if (!ed.innerText.replace(/\s+/g, ' ').includes(metin.slice(0, 20).replace(/\s+/g, ' '))) return panoyaKopyala(metin);
-    sonTaslak = metin;
+    sonTaslak = { metin, ed };
   }
 
   async function panoyaKopyala(metin) {
@@ -228,8 +233,12 @@
   document.addEventListener('click', e => {
     const gonder = e.target.closest && e.target.closest('[data-testid="tweetButton"],[data-testid="tweetButtonInline"]');
     if (!gonder || !sonTaslak) return;
-    const ed = duzenleyiciBul();
-    const son = ed ? ed.innerText.trim() : sonTaslak;
+    const { ed } = sonTaslak;
+    if (!ed.isConnected) { sonTaslak = null; return; }           // pencere gönderilmeden kapanmış
+    if (gonder.getAttribute('aria-disabled') === 'true' || gonder.disabled) return; // gönderilemiyor
+    const kap = gonder.closest('[role="dialog"]');
+    if (!kap || !kap.contains(ed)) return;                          // başka bir kutunun düğmesi
+    const son = ed.innerText.trim();
     sonTaslak = null;
     if (son) chrome.runtime.sendMessage({ tur: 'kaydet', metin: son }).catch(() => {});
   }, true);
@@ -242,7 +251,8 @@
   tara(document);
   new MutationObserver(kayitlar => {
     for (const k of kayitlar) for (const n of k.addedNodes) if (n.nodeType === 1) {
-      if (n.matches && n.matches('article[data-testid="tweet"]')) dugmeEkle(n);
+      const art = n.closest && n.closest('article[data-testid="tweet"]');
+      if (art) dugmeEkle(art);   // gönderinin içine sonradan gelen parça (eylem çubuğu vb.)
       else tara(n);
     }
   }).observe(document.body, { childList: true, subtree: true });

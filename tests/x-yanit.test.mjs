@@ -170,3 +170,8 @@ test('gorselKucult X görselini small boyuta çevirir, diğerine dokunmaz', () =
   assert.equal(X.gorselKucult('https://pbs.twimg.com/profile_images/1/a.jpg'), null);
   assert.equal(X.gorselKucult('blob:https://x.com/123'), null);
 });
+
+test('token sınırında kesilen yanıt hata verir, ham JSON taslak olmaz', () => {
+  assert.throws(() => X.claudeMetni({ stop_reason: 'max_tokens', content: [{ type: 'text', text: '{"replies":[{"angle":"exp' }] }), /kesildi/);
+  assert.throws(() => X.openaiMetni({ choices: [{ finish_reason: 'length', message: { content: '{"rep' } }] }), /kesildi/);
+});
