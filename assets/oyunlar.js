@@ -40,7 +40,7 @@
   var errN = 0, errSeen = {};
   function jsErr(msg, src, line, col) {
     msg = String(msg || '').slice(0, 220);
-    if (errN >= 5 || !msg || /^Script error\.?$/i.test(msg) || /Failed to fetch|NetworkError|Load failed|network connection was lost|AbortError/i.test(msg)) return;
+    if (errN >= 5 || !msg || /^Script error\.?$/i.test(msg) || /Failed to fetch|NetworkError|Load failed|network connection was lost|AbortError|^ResizeObserver loop/i.test(msg)) return;
     src = String(src || '');
     if (src && src.indexOf(location.origin) !== 0) return;
     var k = msg + '|' + src + '|' + line; if (errSeen[k]) return; errSeen[k] = 1; errN++;

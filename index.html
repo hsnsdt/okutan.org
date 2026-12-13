@@ -911,8 +911,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
   renderCal(lang);
 
   // E-postayı kopyala
-  var toast=document.getElementById('toast'),tt;
-  function say(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show')},1800)}
+  var tt;
+  function say(msg){var toast=document.getElementById('toast');if(!toast)return;toast.textContent=msg;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show')},1800)}
   document.querySelectorAll('[data-copy]').forEach(function(a){a.addEventListener('click',function(e){
     if(!navigator.clipboard)return;
     e.preventDefault();

@@ -17,6 +17,10 @@ const ADRESLER = CFG.adresler || [
   ['https://okutan.org/', 'Sedat Okutan'],
   ['https://okutan.org/oyunlar/', 'Oyunlar'],
   ['https://okutan.org/okey/api/?a=top', '"ok"'],
+  // Aynı cPanel hesabındaki (launchsh) diğer siteler: paylaşımlı IP düşerse hepsi gider.
+  ['https://planyourlayout.com/', 'Plan Your Layout'],
+  ['https://planyourlayout.com/editor/', 'Floor plan editor'],
+  ['https://launchshots.app/', 'LaunchShots'],
 ];
 const UA = 'okutan-site-izle/1.0';
 
@@ -42,23 +46,25 @@ async function main() {
   if (!(net.status === 204 || net2.ok)) { console.log(new Date().toISOString(), 'internet yok, atlandı'); return; }
 
   const st = existsSync(STATE) ? JSON.parse(readFileSync(STATE, 'utf8')) : {};
-  const msgs = [];
+  const msgs = {}; // site adına göre gruplanır
+  const ekle = (url, m) => { const h = new URL(url).hostname; (msgs[h] ||= []).push(m); };
   for (const [url, beklenen] of ADRESLER) {
     const r = await getir(url);
     const iyi = r.ok && (!beklenen || r.body.includes(beklenen));
-    const neden = r.err || (r.status && !r.ok ? 'HTTP ' + r.status : (!iyi ? 'beklenen içerik yok' : ''));
+    const baslik = (r.body.match(/<title[^>]*>([^<]{0,80})/i)?.[1] || r.body.slice(0, 80)).replace(/\s+/g, ' ').trim();
+    const neden = r.err || (r.status && !r.ok ? 'HTTP ' + r.status : (!iyi ? `beklenen içerik yok (gelen: "${baslik}")` : ''));
     const d = st[url] || { n: 0, since: Date.now(), sent: false };
     if (iyi) {
-      if (d.sent) msgs.push(`✅ Düzeldi (dışarıdan): ${url} yeniden açılıyor (${Math.max(1, Math.round((Date.now() - d.since) / 60000))} dk sürdü).`);
+      if (d.sent) ekle(url, `✅ Düzeldi (dışarıdan): ${url} yeniden açılıyor (${Math.max(1, Math.round((Date.now() - d.since) / 60000))} dk sürdü).`);
       delete st[url];
     } else {
       d.n++;
-      if (d.n >= 2 && !d.sent) { msgs.push(`🔴 Açılmıyor (dışarıdan): ${url} — ${neden} (${d.n} kontroldür)`); d.sent = true; }
+      if (d.n >= 2 && !d.sent) { ekle(url, `🔴 Açılmıyor (dışarıdan): ${url} — ${neden} (${d.n} kontroldür)`); d.sent = true; }
       st[url] = d;
     }
     console.log(new Date().toISOString(), iyi ? 'tamam' : 'SORUN', url, r.status, r.ms + ' ms', neden);
   }
-  if (msgs.length) await telegram('okutan.org\n' + msgs.join('\n'));
+  for (const [host, list] of Object.entries(msgs)) await telegram(host + '\n' + list.join('\n'));
   writeFileSync(STATE, JSON.stringify(st));
 }
 main().catch(e => { console.error('HATA', e.message); process.exit(1); });
