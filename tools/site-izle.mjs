@@ -50,7 +50,10 @@ async function main() {
   const ekle = (url, m) => { const h = new URL(url).hostname; (msgs[h] ||= []).push(m); };
   for (const [url, beklenen] of ADRESLER) {
     const r = await getir(url);
-    const iyi = r.ok && (!beklenen || r.body.includes(beklenen));
+    // Hostun bot koruması ("Checking your browser") bazen bu bilgisayarın IP'sine tarayıcı testi gösteriyor
+    // (2026-12-18'den beri sık). Sunucu cevap veriyor demektir, site ayakta: alarm sayılmaz.
+    const koruma = r.status === 200 && /Checking your browser/i.test(r.body);
+    const iyi = koruma || (r.ok && (!beklenen || r.body.includes(beklenen)));
     const baslik = (r.body.match(/<title[^>]*>([^<]{0,80})/i)?.[1] || r.body.slice(0, 80)).replace(/\s+/g, ' ').trim();
     const neden = r.err || (r.status && !r.ok ? 'HTTP ' + r.status : (!iyi ? `beklenen içerik yok (gelen: "${baslik}")` : ''));
     const d = st[url] || { n: 0, since: Date.now(), sent: false };
@@ -62,7 +65,7 @@ async function main() {
       if (d.n >= 2 && !d.sent) { ekle(url, `🔴 Açılmıyor (dışarıdan): ${url} — ${neden} (${d.n} kontroldür)`); d.sent = true; }
       st[url] = d;
     }
-    console.log(new Date().toISOString(), iyi ? 'tamam' : 'SORUN', url, r.status, r.ms + ' ms', neden);
+    console.log(new Date().toISOString(), koruma ? 'tamam (bot koruması)' : iyi ? 'tamam' : 'SORUN', url, r.status, r.ms + ' ms', neden);
   }
   for (const [host, list] of Object.entries(msgs)) await telegram(host + '\n' + list.join('\n'));
   writeFileSync(STATE, JSON.stringify(st));
