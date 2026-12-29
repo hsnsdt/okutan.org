@@ -1,8 +1,8 @@
 # okutan.org
 
-Sedat Okutan'ın kişisel geliştirici sitesi. Tek sayfa, framework yok: `index.html` + `assets/`.
+okutan.org'un kaynak deposu. Ana sayfa (`index.html`, `en/`, `_next/`, `media/`) ayrı `okutan-portfolio` projesinin derlenmiş çıktısıdır, elle düzenlenmez (bkz. CLAUDE.md).
 
-- `index.html` — ana sayfa (TR/EN, açık/koyu tema)
+- `index.html`, `en/index.html` — ana sayfa (TR / EN, Okutan App)
 - `404.html` — hata sayfası (`.htaccess` ile bağlı)
 - `og.png` — paylaşım görseli · `llms.txt` — yapay zeka özeti · `sitemap.xml`, `robots.txt`
 - `assets/` — logo, fontlar (kendi sunucumuzdan), ekran görüntüleri, profil görselleri

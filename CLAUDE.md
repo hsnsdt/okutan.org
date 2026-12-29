@@ -2,6 +2,12 @@
 
 Sedat Okutan'ın kişisel sitesi ve tarayıcı oyunları. Statik HTML/CSS/vanilla JS; oyunların sunucu tarafı PHP 8 + MySQL (cPanel, Apache). Framework ve derleme adımı yok. Ayrıntılı dosya listesi `README.md` içinde.
 
+## Ana sayfa (29 Aralık 2026'dan beri ayrı proje)
+- `/` ve `/en/` **`C:\Projelerim\okutan-portfolio`** projesinden (Next.js statik çıktı, `npm run build` → `out/`) gelir; bu depodaki `index.html`, `en/`, `_next/`, `media/`, `icon.png`, `mark.webp`, `favicon.ico`, `og.png` onun **derlenmiş kopyasıdır, elle düzenleme**. `out/` içindeki `robots.txt`, `sitemap.xml` ve `404.html` alınmaz, buradakiler geçerlidir.
+- Ana sayfada marka adı **"Okutan App"**, X hesabı yalnızca **@sedat_okutan**; sebze.net ve kitaplar.org konmaz, oyunlar tek tek listelenmez ("Diğer oyunlar" bağlantısı). Aşağıdaki "ana sayfa kartı" adımı artık geçerli değil.
+- JSON-LD'deki `#person` (Sedat Okutan) kaydını silme: oyun sayfaları ona bağlı, kesinti izleme de sayfada bu adı arar.
+- cPanel'e zip ile yüklerken dosya izinleri 0644 olmalı (Windows'ta Python'un zip'i 0666 taşır; `external_attr` ayarla). Önce `_next`/`media`, en son `index.html`.
+
 ## Kesin kurallar
 - Sitede ve metinlerde ad olarak yalnızca **"Sedat Okutan"** kullanılır.
 - Oyun özellikleri için Kelimeler'in Firebase arka ucuna dokunulmaz; site statik kalır.
