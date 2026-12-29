@@ -6,6 +6,7 @@ Sedat Okutan'ın kişisel sitesi ve tarayıcı oyunları. Statik HTML/CSS/vanill
 - `/` ve `/en/` **`C:\Projelerim\okutan-portfolio`** projesinden (Next.js statik çıktı, `npm run build` → `out/`) gelir; bu depodaki `index.html`, `en/`, `_next/`, `media/`, `icon.png`, `mark.webp`, `favicon.ico`, `og.png` onun **derlenmiş kopyasıdır, elle düzenleme**. `out/` içindeki `robots.txt`, `sitemap.xml` ve `404.html` alınmaz, buradakiler geçerlidir.
 - Ana sayfada marka adı **"Okutan App"**, X hesabı yalnızca **@sedat_okutan**; sebze.net ve kitaplar.org konmaz, oyunlar tek tek listelenmez ("Diğer oyunlar" bağlantısı). Aşağıdaki "ana sayfa kartı" adımı artık geçerli değil.
 - JSON-LD'deki `#person` (Sedat Okutan) kaydını silme: oyun sayfaları ona bağlı, kesinti izleme de sayfada bu adı arar.
+- Dil: `/` sayfası, tarayıcı dillerinde Türkçe yoksa `/en/`'e yönlendirir (`src/lib/lang-redirect.ts`; elle seçim localStorage `oa_dil`, botlar yönlendirilmez, referrer `/en/`'e taşınır). Test: `node tests/dil.mjs [adres]`.
 - cPanel'e zip ile yüklerken dosya izinleri 0644 olmalı (Windows'ta Python'un zip'i 0666 taşır; `external_attr` ayarla). Önce `_next`/`media`, en son `index.html`.
 
 ## Kesin kurallar
